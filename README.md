@@ -9,7 +9,7 @@ The layout follows a curated-collection style: a cover banner, date sections, a 
 - **Upcoming events only.** An event drops off the page once its last day has passed in Abuja time, and empty sections disappear with it. A page left open past midnight reloads itself. You never need to delete old entries by hand.
 - **A ticket button on every card.** Depending on how the organiser sells, it says Get tickets, RSVP, Reserve, Call to book or Text for tickets. The price is shown next to it, and the full ticket tiers are in the event pop-up.
 - **Organiser flyers** from their Instagram, X or official pages, stored in `assets/flyers/`. Events without a usable flyer get a generated poster.
-- **Fixed-size cards** in a 1 : 1.6 (golden ratio) shape showing the flyer, date, title, venue, price and ticket button. Click a card for the full details.
+- **Compact cards in a staggered grid.** Heights vary with each flyer's shape, but every card stays short: the flyer, date, title, venue, a two-line description, the price and a ticket button. Click a card for the full details.
 - **Grid, list and gallery views.** Your choice is remembered on your device.
 - **Search** (press `/` to focus) across titles, descriptions, venues and organisers.
 - **Filters** by category (Concerts, Parties & nightlife, Christmas & family, Dinners & brunches, Arts & culture, Comedy & theatre), plus family friendly, free entry, has a ticket link and your saved finds.
@@ -42,7 +42,7 @@ Run it locally with `node scripts/check-new-events.mjs --dry-run` (Node 18+).
 
 The **Suggest event** form collects the event details, a flyer (JPG, PNG or WebP, up to 5 MB) and the organiser's contact details. Where it sends them is set at the top of `data/events.js`:
 
-- `submitEndpoint`: paste the URL of a form service that accepts file uploads by POST (for example a Formspree, Basin or Getform form; check your plan includes file uploads). Submissions and flyers then arrive in that service's inbox or your email. **This is the recommended setup.**
+- `submitEndpoint`: set to the Formspree form `https://formspree.io/f/meakrrek`. Submissions arrive in your Formspree inbox and by email. If the Formspree plan doesn't accept file uploads, the form sends the details again without the flyer and tells the visitor you'll email them for it.
 - `submitEmail`: if there's no endpoint, the form opens the visitor's email app addressed to you with the details filled in, and asks them to attach the flyer.
 - If neither is set, the form opens a pre-filled GitHub issue (labelled `event-submission`) and asks the visitor to drag the flyer in. That needs a GitHub account and is public, so the form leaves out email and phone numbers in this case.
 

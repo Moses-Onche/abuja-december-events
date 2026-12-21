@@ -27,7 +27,7 @@ window.COLLECTION = {
   /* Where the "Suggest an event" form sends submissions. Paste the endpoint of a form service that
      accepts file uploads (multipart POST), e.g. a Formspree, Basin or Getform form. If left empty,
      the form opens a pre-filled GitHub issue instead and asks the visitor to attach the flyer there. */
-  submitEndpoint: "",
+  submitEndpoint: "https://formspree.io/f/meakrrek",
   /* Fallback if there's no endpoint: the form opens the visitor's email app addressed here. */
   submitEmail: "",
   issuesUrl: "https://github.com/Moses-Onche/abuja-december-events/issues",

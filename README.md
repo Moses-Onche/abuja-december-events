@@ -9,6 +9,7 @@ The layout follows a curated-collection style: a cover banner, date sections, a 
 - **Upcoming events only.** An event drops off the page once its last day has passed in Abuja time, and empty sections disappear with it. A page left open past midnight reloads itself. You never need to delete old entries by hand.
 - **A ticket button on every card.** Depending on how the organiser sells, it says Get tickets, RSVP, Reserve, Call to book or Text for tickets. The price is shown next to it, and the full ticket tiers are in the event pop-up.
 - **Organiser flyers** from their Instagram, X or official pages, stored in `assets/flyers/`. Events without a usable flyer get a generated poster.
+- **Fixed-size cards** in a 1 : 1.6 (golden ratio) shape showing the flyer, date, title, venue, price and ticket button. Click a card for the full details.
 - **Grid, list and gallery views.** Your choice is remembered on your device.
 - **Search** (press `/` to focus) across titles, descriptions, venues and organisers.
 - **Filters** by category (Concerts, Parties & nightlife, Christmas & family, Dinners & brunches, Arts & culture, Comedy & theatre), plus family friendly, free entry, has a ticket link and your saved finds.
@@ -17,6 +18,35 @@ The layout follows a curated-collection style: a cover banner, date sections, a 
 - **Status tags**: *Today*, *Tomorrow* and *On now* are worked out from the current date in Abuja time.
 - **Download every upcoming event** as one calendar file from the Menu.
 - Plain HTML, CSS and JS with no build step. It works from `file://` or any static host.
+
+- **Suggest an event form.** Visitors can send their own event with a flyer upload. Submissions are reviewed before anything is listed (see below).
+- **Disclaimer** at the top of the page, in the footer and in the submission form: an independent listing with no affiliation to organisers and no liability for fraudulent events or criminal activity.
+- **Daily check for new events** (see below).
+
+## Daily check for new events
+
+`.github/workflows/check-new-events.yml` runs `scripts/check-new-events.mjs` every day at 06:00 Abuja time. The script:
+
+1. reads the next 45 days of listings from Visit Abuja's public events feed,
+2. skips anything already on the site (it matches by link, or by a similar title on the same date),
+3. writes new events to `data/auto-events.js` and removes auto-added events whose date has passed,
+4. opens (or updates) a pull request called **"New Abuja events found by the daily check"**.
+
+Nothing goes live until you merge that pull request, so check each event against the organiser's own page first. New events land in the matching date section, or under "More events". They get a generated poster; add a `flyer:` line to use a real one.
+
+One-time setup on GitHub: **Settings → Actions → General → Workflow permissions**. Choose "Read and write permissions" and tick **"Allow GitHub Actions to create and approve pull requests"**. To run the check straight away, use **Actions → Check for new Abuja events → Run workflow**. GitHub pauses scheduled workflows in public repos after 60 days without repository activity; re-enable it from the Actions tab if that happens.
+
+Run it locally with `node scripts/check-new-events.mjs --dry-run` (Node 18+).
+
+## Receiving event submissions
+
+The **Suggest event** form collects the event details, a flyer (JPG, PNG or WebP, up to 5 MB) and the organiser's contact details. Where it sends them is set at the top of `data/events.js`:
+
+- `submitEndpoint`: paste the URL of a form service that accepts file uploads by POST (for example a Formspree, Basin or Getform form; check your plan includes file uploads). Submissions and flyers then arrive in that service's inbox or your email. **This is the recommended setup.**
+- `submitEmail`: if there's no endpoint, the form opens the visitor's email app addressed to you with the details filled in, and asks them to attach the flyer.
+- If neither is set, the form opens a pre-filled GitHub issue (labelled `event-submission`) and asks the visitor to drag the flyer in. That needs a GitHub account and is public, so the form leaves out email and phone numbers in this case.
+
+The disclaimer names the person in `owner`. It's a plain-language notice, not legal advice; a lawyer can confirm the wording.
 
 ## Run it
 
@@ -59,7 +89,7 @@ All content is in [`data/events.js`](data/events.js). Copy an existing entry and
 
 `tone` picks one of 11 colour schemes (0–10) for the generated poster, which is used when there's no `flyer`. Past events don't need deleting: they stop showing once `end` (or `start`) is before today.
 
-To change the page title, curator name, intro text or the "Suggest an event" link, edit `window.COLLECTION` at the top of the same file.
+To change the page title, owner/curator name, intro text or where submissions go, edit `window.COLLECTION` at the top of the same file.
 
 ## Sources
 

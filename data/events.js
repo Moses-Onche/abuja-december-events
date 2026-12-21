@@ -23,6 +23,14 @@ window.COLLECTION = {
     "Your Detty December 2026 Abuja events calendar: concerts, Christmas Eve parties, Boxing Day raves, New Year's Eve dinners and Christmas villages, with prices and ticket links in one place. " +
     "Events drop off the list once their date has passed, so everything you see is still ahead of you. " +
     "Details change fast in December, so confirm with the organiser and only buy from the official link.",
+  owner: "Moses Onche",
+  /* Where the "Suggest an event" form sends submissions. Paste the endpoint of a form service that
+     accepts file uploads (multipart POST), e.g. a Formspree, Basin or Getform form. If left empty,
+     the form opens a pre-filled GitHub issue instead and asks the visitor to attach the flyer there. */
+  submitEndpoint: "",
+  /* Fallback if there's no endpoint: the form opens the visitor's email app addressed here. */
+  submitEmail: "",
+  issuesUrl: "https://github.com/Moses-Onche/abuja-december-events/issues",
   submitUrl: "https://github.com/Moses-Onche/abuja-december-events/issues/new?title=New%20event%3A%20&body=Name%3A%0ADate%20and%20time%3A%0AVenue%3A%0APrice%3A%0ATicket%20or%20Instagram%20link%3A"
 };
 
@@ -36,12 +44,14 @@ window.CATEGORIES = [
 ];
 
 window.SECTIONS = [
-  { id: "dec-21-23", title: "December 21-23", blurb: "Highlife, opera and the Christmas villages filling up." },
-  { id: "dec-24-25", title: "Christmas Eve & Christmas Day", blurb: "Gospel nights, open-bar parties, comedy and family brunches." },
-  { id: "dec-26-27", title: "Boxing Day weekend", blurb: "R&B singalongs, raves and poolside afternoons." },
-  { id: "dec-29-31", title: "December 29-31", blurb: "The last concerts of 2026 and where to cross over." },
-  { id: "new-year", title: "New Year's Day", blurb: "Laughs and a long brunch to start 2027." },
-  { id: "all-season", title: "Christmas villages", blurb: "Open every evening until 3 January." }
+  /* from/to tell the daily check which section a newly found event belongs in. */
+  { id: "dec-21-23", from: "2026-12-21", to: "2026-12-23", title: "December 21-23", blurb: "Highlife, opera and the Christmas villages filling up." },
+  { id: "dec-24-25", from: "2026-12-24", to: "2026-12-25", title: "Christmas Eve & Christmas Day", blurb: "Gospel nights, open-bar parties, comedy and family brunches." },
+  { id: "dec-26-27", from: "2026-12-26", to: "2026-12-28", title: "Boxing Day weekend", blurb: "R&B singalongs, raves and poolside afternoons." },
+  { id: "dec-29-31", from: "2026-12-29", to: "2026-12-31", title: "December 29-31", blurb: "The last concerts of 2026 and where to cross over." },
+  { id: "new-year", from: "2027-01-01", to: "2027-01-03", title: "New Year's Day", blurb: "Laughs and a long brunch to start 2027." },
+  { id: "all-season", title: "Christmas villages", blurb: "Open every evening until 3 January." },
+  { id: "more", title: "More events", blurb: "Recently added and further ahead." }
 ];
 
 window.EVENTS = [

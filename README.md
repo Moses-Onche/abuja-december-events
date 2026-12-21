@@ -6,12 +6,14 @@ The layout follows a curated-collection style: a cover banner, date sections, a 
 
 ## Features
 
-- **60 events** across 8 date sections (Dec 1–6 through New Year's Day), each checked against at least one public source.
+- **Upcoming events only.** An event drops off the page once its last day has passed in Abuja time, and empty sections disappear with it. A page left open past midnight reloads itself. You never need to delete old entries by hand.
+- **A ticket button on every card.** Depending on how the organiser sells, it says Get tickets, RSVP, Reserve, Call to book or Text for tickets. The price is shown next to it, and the full ticket tiers are in the event pop-up.
+- **Organiser flyers** from their Instagram, X or official pages, stored in `assets/flyers/`. Events without a usable flyer get a generated poster.
 - **Grid, list and gallery views.** Your choice is remembered on your device.
 - **Search** (press `/` to focus) across titles, descriptions, venues and organisers.
-- **Filters** by category (Concerts, Parties & nightlife, Christmas & family, Food & markets, Arts & culture, Comedy & theatre, Sport), plus upcoming only, free entry, has a ticket link and your saved finds.
-- **Event detail pop-up** with date, time, venue, price, organiser and Instagram/X handle. It also has buttons for tickets, the source page, add to calendar (.ics) and share. Each event has its own link (`#find=event-id`).
-- **Live status tags**: *Today*, *On now* and *Past* are worked out from the current date in Abuja time.
+- **Filters** by category (Concerts, Parties & nightlife, Christmas & family, Dinners & brunches, Arts & culture, Comedy & theatre), plus free entry, has a ticket link and your saved finds.
+- **Event detail pop-up** with the full flyer, date, time, venue, ticket tiers, phone contacts, organiser and Instagram/X handle. It also has buttons for tickets, the source page, add to calendar (.ics) and share. Each event has its own link (`#find=event-id`).
+- **Status tags**: *Today*, *Tomorrow* and *On now* are worked out from the current date in Abuja time.
 - **Download every upcoming event** as one calendar file from the Menu.
 - Plain HTML, CSS and JS with no build step. It works from `file://` or any static host.
 
@@ -36,12 +38,16 @@ All content is in [`data/events.js`](data/events.js). Copy an existing entry and
 ```js
 {
   id: "unique-slug",                 // used in the share link
-  section: "dec-20-22",              // one of the SECTIONS ids
+  section: "dec-26-27",              // one of the SECTIONS ids
   title: "Event name (Dec 21)",
   desc: "Venue: ... What it is. Prices.",
   start: "2026-12-21", end: "2026-12-22",   // end is optional
   time: "7:00 PM", venue: "Bali Abuja, City Park", price: "From ₦10,000",
-  tickets: "https://...",            // official ticket link (optional)
+  tickets: "https://...",            // ticket page, or tel:/sms:/https://wa.me/ link
+  cta: "Get tickets",                // button label (optional)
+  priceDetail: "Regular ₦10,000 · VIP ₦25,000",   // optional, shown in the pop-up
+  contact: "0800 000 0000",          // optional phone(s)
+  flyer: "assets/flyers/my-event.jpg", flyerFrom: "@organiser",   // optional
   source: "https://...",             // where the details were checked (required)
   organiser: "...", ig: "instagramhandle",   // optional
   cats: ["concert", "party"],
@@ -49,12 +55,12 @@ All content is in [`data/events.js`](data/events.js). Copy an existing entry and
 }
 ```
 
-`tone` picks one of 11 colour schemes (0–10) for the generated poster. Cards without `cover` show text only.
+`tone` picks one of 11 colour schemes (0–10) for the generated poster, which is used when there's no `flyer`. Past events don't need deleting: they stop showing once `end` (or `start`) is before today.
 
 To change the page title, curator name, intro text or the "Suggest an event" link, edit `window.COLLECTION` at the top of the same file.
 
 ## Sources
 
-Event details were collected on 18 December 2026 from organisers' ticket pages (Apitix, Tix Africa, The Party Company, Ticki, Selar, Candle & Strings), organiser posts on Instagram and X, and public listings and guides (Visit Abuja, Abuja City, The Rio Times, TheCable Lifestyle, New Telegraph, Legit.ng, AllEvents). The site footer lists every source link. Where sources disagree (for example the Odumodublvck date, or the venue for the Made-in-Nigeria Export Exhibition), the card says so.
+Event details were last checked on 21 December 2026. They come from organisers' own ticket and booking pages (cavyfest.com, Apitix, On The House, Gospel After Hours, pv.pro, JAV, Abuja Continental, Jabi Lake Mall), organiser posts on X and Instagram, and public listings and guides (Visit Abuja, Abuja City, BusinessDay, ThisDay, BellaNaija). The site footer lists every source link. Where a flyer and a listing disagree (for example the JAV village price), the card follows the organiser.
 
 December details change quickly, so confirm with the organiser before you go and only buy from official links.

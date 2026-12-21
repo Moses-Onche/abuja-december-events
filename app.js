@@ -23,6 +23,7 @@
     q: "",
     cats: new Set(),
     free: false,
+    family: false,
     tickets: false,
     savedOnly: false,
     order: "curated",
@@ -72,6 +73,7 @@
     }
     if (state.cats.size && !e.cats.some((c) => state.cats.has(c))) return false;
     if (state.free && !isFree(e)) return false;
+    if (state.family && !e.family) return false;
     if (state.tickets && !e.tickets) return false;
     if (state.savedOnly && !saved.has(e.id)) return false;
     return true;
@@ -105,6 +107,7 @@
     if (st === "today") out.push('<span class="tag today">Today</span>');
     if (st === "now") out.push('<span class="tag now">On now</span>');
     if (st === "upcoming" && daysUntil(e.start) === 1) out.push('<span class="tag today">Tomorrow</span>');
+    if (e.family) out.push('<span class="tag family">Family friendly</span>');
     if (isFree(e)) out.push('<span class="tag free">Free</span>');
     return out.length ? `<div class="tags">${out.join("")}</div>` : "";
   }
@@ -267,7 +270,7 @@
     $("#catChips").innerHTML = CATS.map((c) => `<button class="chip" data-cat="${c.id}" aria-pressed="${state.cats.has(c.id)}">${esc(c.label)}</button>`).join("");
   }
   function activeFilterCount() {
-    return state.cats.size + [state.free, state.tickets, state.savedOnly, state.order !== "curated"].filter(Boolean).length;
+    return state.cats.size + [state.free, state.family, state.tickets, state.savedOnly, state.order !== "curated"].filter(Boolean).length;
   }
   function updateBadge() {
     const n = activeFilterCount();
@@ -434,13 +437,13 @@
     state.cats.has(c.dataset.cat) ? state.cats.delete(c.dataset.cat) : state.cats.add(c.dataset.cat);
     renderChips(); state.gi = 0; render();
   });
-  [["#fFree", "free"], ["#fTickets", "tickets"], ["#fSaved", "savedOnly"]].forEach(([sel, k]) => {
+  [["#fFamily", "family"], ["#fFree", "free"], ["#fTickets", "tickets"], ["#fSaved", "savedOnly"]].forEach(([sel, k]) => {
     $(sel).addEventListener("change", (ev) => { state[k] = ev.target.checked; state.gi = 0; render(); });
   });
   $$('input[name="order"]').forEach((r) => r.addEventListener("change", () => { state.order = r.value; render(); }));
   $("#clearFilters").addEventListener("click", () => {
-    state.cats.clear(); state.free = state.tickets = state.savedOnly = false; state.order = "curated";
-    $("#fFree").checked = $("#fTickets").checked = $("#fSaved").checked = false;
+    state.cats.clear(); state.free = state.family = state.tickets = state.savedOnly = false; state.order = "curated";
+    $("#fFamily").checked = $("#fFree").checked = $("#fTickets").checked = $("#fSaved").checked = false;
     $('input[name="order"][value="curated"]').checked = true;
     renderChips(); render();
   });

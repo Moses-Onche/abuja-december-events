@@ -11,8 +11,9 @@ The layout follows a curated-collection style: a cover banner, date sections, a 
 - **Organiser flyers** from their Instagram, X or official pages, stored in `assets/flyers/`. Events without a usable flyer get a generated poster.
 - **Grid, list and gallery views.** Your choice is remembered on your device.
 - **Search** (press `/` to focus) across titles, descriptions, venues and organisers.
-- **Filters** by category (Concerts, Parties & nightlife, Christmas & family, Dinners & brunches, Arts & culture, Comedy & theatre), plus free entry, has a ticket link and your saved finds.
+- **Filters** by category (Concerts, Parties & nightlife, Christmas & family, Dinners & brunches, Arts & culture, Comedy & theatre), plus family friendly, free entry, has a ticket link and your saved finds.
 - **Event detail pop-up** with the full flyer, date, time, venue, ticket tiers, phone contacts, organiser and Instagram/X handle. It also has buttons for tickets, the source page, add to calendar (.ics) and share. Each event has its own link (`#find=event-id`).
+- **Family friendly tag** on events the organiser or listing describes as being for families or children, with a matching filter.
 - **Status tags**: *Today*, *Tomorrow* and *On now* are worked out from the current date in Abuja time.
 - **Download every upcoming event** as one calendar file from the Menu.
 - Plain HTML, CSS and JS with no build step. It works from `file://` or any static host.
@@ -47,6 +48,7 @@ All content is in [`data/events.js`](data/events.js). Copy an existing entry and
   cta: "Get tickets",                // button label (optional)
   priceDetail: "Regular ₦10,000 · VIP ₦25,000",   // optional, shown in the pop-up
   contact: "0800 000 0000",          // optional phone(s)
+  family: true,                      // optional: shows the Family friendly tag
   flyer: "assets/flyers/my-event.jpg", flyerFrom: "@organiser",   // optional
   source: "https://...",             // where the details were checked (required)
   organiser: "...", ig: "instagramhandle",   // optional

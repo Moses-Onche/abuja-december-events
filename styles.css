@@ -345,8 +345,7 @@ a { color: inherit; }
 .btn svg { flex: none; }
 .credit { margin: 0 0 10px; text-align: center; font-size: 12px; color: var(--ink-3); font-weight: 600; }
 .tag.today { background: var(--coral-soft); color: var(--coral-ink); }
-.tag.family { background: #e6f0ff; color: #1d4fa8; }
-.tag.family::before { content: "👨‍👩‍👧 "; }
+.tag.family { background: rgba(230, 240, 255, .6); color: #1d4fa8; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 
 /* ---------- compact cards, natural heights (masonry) ---------- */
 .card-media { position: relative; }

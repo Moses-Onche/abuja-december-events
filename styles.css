@@ -348,56 +348,59 @@ a { color: inherit; }
 .tag.family { background: #e6f0ff; color: #1d4fa8; }
 .tag.family::before { content: "👨‍👩‍👧 "; }
 
-/* ---------- fixed-size cards, golden ratio 1 : 1.6 (update) ---------- */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 20px; }
-.view-grid .card { aspect-ratio: 1 / 1.6; display: flex; flex-direction: column; overflow: hidden; padding: 8px; }
+/* ---------- compact cards, natural heights (masonry) ---------- */
 .card-media { position: relative; }
-.view-grid .card-media { flex: 1 1 auto; min-height: 0; margin: 0 0 8px; border-radius: 14px; overflow: hidden; background: #111; }
-.view-grid .card-media .flyer,
-.view-grid .card-media .poster { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; object-fit: cover; object-position: top; }
-.view-grid .card-media .poster { padding: 14px; }
-.view-grid .card-media .poster-big { font-size: clamp(24px, 2.6vw, 32px); }
 .card-media .tags { position: absolute; left: 8px; top: 8px; z-index: 2; margin: 0; max-width: calc(100% - 56px); }
 .card-media .tag { box-shadow: 0 1px 4px rgba(0,0,0,.18); }
-.view-grid .panel { flex: none; padding: 12px 12px 11px; }
-.view-grid .desc { display: none; }
+.view-grid .card { padding: 8px; }
+.view-grid .card-media { margin: 0 0 8px; border-radius: 14px; overflow: hidden; background: #111; }
+/* Flyers keep their own shape; very tall ones are trimmed so no card gets too long. */
+.view-grid .card-media .flyer { width: 100%; height: auto; max-height: 300px; object-fit: cover; object-position: top; border-radius: 0; }
+.view-grid .card-media .poster { border-radius: 0; padding: 14px; }
+.view-grid .card-media .poster.shape-0 { aspect-ratio: 4 / 3; }
+.view-grid .card-media .poster.shape-1 { aspect-ratio: 1 / 1; }
+.view-grid .card-media .poster.shape-2 { aspect-ratio: 5 / 4; }
+.view-grid .card-media .poster.shape-3 { aspect-ratio: 16 / 11; }
+.view-grid .card-media .poster-big { font-size: clamp(24px, 2.6vw, 32px); }
+.view-grid .panel { padding: 12px 12px 11px; }
 .when { margin: 0 0 4px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.view-grid .card-title, .view-list .card-title { font-size: 14.5px; line-height: 1.3; min-height: 2.6em; }
-.where { display: block; margin: 6px 0 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.view-grid .card-title, .view-list .card-title { font-size: 14.5px; line-height: 1.3; }
+.where { display: block; margin: 5px 0 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .where::before { display: inline-block; vertical-align: -2px; margin: 0 5px 0 0; }
+.view-grid .desc { margin-top: 6px; font-size: 13px; line-height: 1.45; -webkit-line-clamp: 2; }
 .card-foot { flex-wrap: nowrap; margin-top: 10px; gap: 8px; }
 .price { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .card-cta { flex: none; padding: 7px 12px; font-size: 13px; gap: 6px; }
+.view-grid .card-foot { flex-direction: column; align-items: stretch; gap: 7px; margin-top: 8px; }
+.view-grid .card-cta { width: 100%; justify-content: center; }
 
-/* list view: fixed-height rows */
-.view-list .card { flex-direction: row; height: 200px; overflow: hidden; }
+/* list view: compact rows that size to their content */
+.view-list .card { flex-direction: row; max-height: 230px; overflow: hidden; }
 .view-list .card-media { flex: 0 0 160px; margin: 0; border-radius: 14px; overflow: hidden; background: #111; }
 .view-list .card-media .flyer,
-.view-list .card-media .poster { width: 100%; height: 100%; min-height: 0; max-height: none; aspect-ratio: auto; border-radius: 0; object-fit: cover; object-position: top; }
+.view-list .card-media .poster { width: 100%; height: 100%; min-height: 150px; max-height: none; aspect-ratio: auto; border-radius: 0; object-fit: cover; object-position: top; }
 .view-list .card-media .poster { padding: 12px; }
 .view-list .card-media .poster-big { font-size: 24px; }
 .view-list .card-media .poster-kicker, .view-list .card-media .poster-sub { display: none; }
 .view-list .panel { justify-content: flex-start; padding: 14px 18px; overflow: hidden; }
-.view-list .card-title { min-height: 0; -webkit-line-clamp: 1; }
+.view-list .card-title { -webkit-line-clamp: 1; }
 .view-list .desc { -webkit-line-clamp: 2; font-size: 13.5px; margin-top: 6px; }
 
 @media (max-width: 640px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .masonry { gap: 12px; }
+  .masonry-col { gap: 12px; }
   .view-grid .card { padding: 6px; }
   .view-grid .panel { padding: 10px 9px 9px; }
   .view-grid .card-title { font-size: 13px; }
+  .view-grid .card-media .flyer { max-height: 240px; }
   .card-cta svg { display: none; }
   .card-cta { padding: 6px 10px; font-size: 12px; }
   .price { font-size: 12px; }
   .view-grid .save-btn { top: 12px; right: 12px; width: 30px; height: 30px; }
   .card-media .tag { font-size: 10.5px; padding: 2px 7px; }
-  .view-list .card { flex-direction: row; height: 170px; }
   .view-list .card-media { flex-basis: 110px; }
   .view-list .desc { display: none; }
 }
-.view-grid .card-foot { flex-direction: column; align-items: stretch; gap: 7px; margin-top: 8px; }
-.view-grid .price { font-size: 13px; }
-.view-grid .card-cta { width: 100%; justify-content: center; }
 .section-head h2 { flex-wrap: wrap; row-gap: 4px; }
 @media (max-width: 640px) {
   .view-grid .card-media .poster { padding: 10px; }

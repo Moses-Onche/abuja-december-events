@@ -110,9 +110,20 @@
     const big = e.title.replace(/\s*[(:—–-].*$/, "").toUpperCase().slice(0, 28);
     return { tone: h % 11, kicker: shortDate(e), big, sub: (e.venue || "Abuja").split(",")[0] };
   }
+  /* Posters get one of four shapes (picked from the event id) so the grid has varied card heights. */
+  function shapeOf(e) { let h = 0; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 4; }
+  const SHAPE_H = [0.75, 1, 0.8, 0.69];
+
+  /* ---------- masonry layout ---------- */
+  function colCount() {
+    const w = (document.getElementById("feed") || {}).clientWidth || window.innerWidth;
+    return w >= 900 ? 4 : w >= 680 ? 3 : w >= 300 ? 2 : 1;
+  }
+  const estimate = (e) => (e.flyer ? 280 : 230 * SHAPE_H[shapeOf(e)]) + 170 + Math.min(e.title.length, 70) * 0.6;
+
   function poster(e, big) {
     const c = e.cover || autoCover(e);
-    return `<div class="poster tone-${c.tone}${big ? " big" : ""}" aria-hidden="true">
+    return `<div class="poster tone-${c.tone} shape-${shapeOf(e)}${big ? " big" : ""}" aria-hidden="true">
       <span class="poster-kicker">${esc(c.kicker)}</span>
       <span class="poster-big">${esc(c.big)}</span>
       <span class="poster-sub">${esc(c.sub)}</span>
@@ -199,7 +210,13 @@
     feed.innerHTML = groups.map((s) => {
       let body;
       if (state.view === "grid") {
-        body = `<div class="grid">${s.items.map(card).join("")}</div>`;
+        const cols = colCount();
+        const colsArr = Array.from({ length: cols }, () => ({ h: 0, html: [] }));
+        s.items.forEach((e) => {
+          const c = colsArr.reduce((x, y) => (y.h < x.h ? y : x));
+          c.html.push(card(e)); c.h += estimate(e);
+        });
+        body = `<div class="masonry">${colsArr.map((c) => `<div class="masonry-col">${c.html.join("")}</div>`).join("")}</div>`;
       } else {
         body = `<div class="list">${s.items.map(card).join("")}</div>`;
       }
@@ -621,11 +638,26 @@
 
     if (C.submitEndpoint) {
       btn.disabled = true; btn.textContent = "Sending…";
+      fd.append("_subject", "New Abuja event: " + String(fd.get("name")).trim());
+      const post = (body) => fetch(C.submitEndpoint, { method: "POST", body, headers: { Accept: "application/json" } });
       try {
-        const r = await fetch(C.submitEndpoint, { method: "POST", body: fd, headers: { Accept: "application/json" } });
+        let r = await post(fd);
+        let flyerDropped = false;
+        const flyer = fd.get("flyer");
+        /* Some form plans don't accept file uploads. If the first try fails and there's a flyer,
+           send the details again without it so the submission isn't lost. */
+        if (!r.ok && flyer && flyer.size) {
+          const lite = new FormData();
+          for (const [k, v] of fd.entries()) if (k !== "flyer") lite.append(k, v);
+          lite.append("flyer_note", "The flyer could not be uploaded. Ask the organiser to email it.");
+          r = await post(lite);
+          flyerDropped = r.ok;
+        }
         if (!r.ok) throw new Error(r.status);
         sForm.reset(); $("#flyerPreview").hidden = true;
-        done(thanks);
+        done(flyerDropped
+          ? thanks.replace("</p>", " Your details were sent, but the flyer couldn't be attached, so we'll email you to ask for it.</p>")
+          : thanks);
       } catch (_) {
         err.textContent = "Sorry, that didn't go through. Please try again in a minute.";
         err.hidden = false;
@@ -640,6 +672,12 @@
     const url = C.submitUrl.split("?")[0] + "?title=" + encodeURIComponent(title) + "&labels=event-submission&body=" + encodeURIComponent(summary(fd, false));
     window.open(url, "_blank", "noopener");
     done(`<h3>Almost there</h3><p>A GitHub page has opened with your details filled in. Drag your flyer into the box, then press <strong>Create</strong>. You'll need a free GitHub account. The page is public, so your email and phone number were left out.</p><p><a href="${esc(url)}" target="_blank" rel="noopener">Open it again</a></p><button class="btn btn-dark" data-close-suggest>Close</button>`);
+  });
+
+  let rw, lastCols = colCount();
+  window.addEventListener("resize", () => {
+    clearTimeout(rw);
+    rw = setTimeout(() => { const c = colCount(); if (c !== lastCols && state.view === "grid") { lastCols = c; render(); } }, 150);
   });
 
   /* ---------- boot ---------- */

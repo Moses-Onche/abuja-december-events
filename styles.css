@@ -325,3 +325,23 @@ a { color: inherit; }
   html { scroll-behavior: auto; }
   .card, .fan-card, .btn { transition: none; }
 }
+
+/* ---------- flyers, ticket buttons (update) ---------- */
+.flyer { display: block; width: 100%; height: auto; border-radius: 14px; background: #111; }
+.flyer.big { max-height: 78vh; object-fit: contain; margin: 0 auto 10px; }
+.fan-card .flyer { height: 100%; object-fit: cover; border-radius: 0; }
+.g-tile .flyer { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.g-stage .flyer.big { max-height: 70vh; }
+.view-list .card-media .flyer { height: 100%; min-height: 220px; max-height: 360px; object-fit: cover; object-position: top; }
+.when { margin: 0 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; color: var(--coral-ink); }
+.where { margin: 10px 0 0; font-size: 13px; font-weight: 600; color: var(--ink); display: flex; gap: 6px; }
+.where::before { content: ""; flex: none; width: 14px; height: 14px; margin-top: 2px; background: currentColor; opacity: .55;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z'/></svg>") center / contain no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z'/></svg>") center / contain no-repeat; }
+.where:empty { display: none; }
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.price { font-weight: 800; font-size: 14px; }
+.card-cta { position: relative; z-index: 2; }
+.btn svg { flex: none; }
+.credit { margin: 0 0 10px; text-align: center; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.tag.today { background: var(--coral-soft); color: var(--coral-ink); }

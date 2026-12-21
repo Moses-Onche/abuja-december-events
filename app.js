@@ -2,9 +2,11 @@
   "use strict";
 
   const C = window.COLLECTION;
-  const EVENTS = window.EVENTS;
   const SECTIONS = window.SECTIONS;
   const CATS = window.CATEGORIES;
+  /* Today's date in Abuja. Events whose last day is before it are dropped from the page. */
+  const TODAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
+  const EVENTS = window.EVENTS.filter((e) => (e.end || e.start) >= TODAY);
   const byId = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -20,7 +22,6 @@
     view: store.get("view", "grid"),
     q: "",
     cats: new Set(),
-    upcoming: false,
     free: false,
     tickets: false,
     savedOnly: false,
@@ -30,7 +31,6 @@
   const saved = new Set(store.get("saved", []));
 
   /* ---------- dates ---------- */
-  const TODAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
   const fmt = (iso, opts) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", Object.assign({ timeZone: "UTC" }, opts));
   function dateLabel(e) {
     const o = { weekday: "short", day: "numeric", month: "short" };
@@ -39,24 +39,38 @@
   }
   function status(e) {
     const end = e.end || e.start;
-    if (end < TODAY) return "past";
     if (e.start === TODAY && end === TODAY) return "today";
     if (e.start <= TODAY && end >= TODAY) return "now";
     return "upcoming";
   }
+  function daysUntil(iso) { return Math.round((Date.parse(iso + "T00:00:00Z") - Date.parse(TODAY + "T00:00:00Z")) / 864e5); }
   const isFree = (e) => /^free/i.test(e.price || "");
-  const linkOf = (e) => e.tickets || e.source;
+  const isWeb = (u) => /^https?:/i.test(u || "");
+  const linkOf = (e) => (isWeb(e.tickets) ? e.tickets : e.source);
+  function ctaLabel(e) {
+    if (e.cta) return e.cta;
+    if (/^(instagram\.com|x\.com|wa\.me)$/.test(domain(e.tickets))) return "Contact organiser";
+    return "Get tickets";
+  }
+  function ticketBtn(e, cls) {
+    if (!e.tickets) return "";
+    const ext = isWeb(e.tickets) ? ' target="_blank" rel="noopener"' : "";
+    return `<a class="btn btn-coral ${cls || ""}" href="${esc(e.tickets)}"${ext}>${ICON_TICKET}${esc(ctaLabel(e))}</a>`;
+  }
+  function media(e, big) {
+    if (e.flyer) return `<img class="flyer${big ? " big" : ""}" src="${esc(e.flyer)}" alt="Flyer for ${esc(e.title)}" loading="lazy" decoding="async" />`;
+    return poster(e, big);
+  }
   function domain(url) { try { return new URL(url).hostname.replace(/^www\./, ""); } catch (_) { return url; } }
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   /* ---------- filtering ---------- */
   function matches(e) {
     if (state.q) {
-      const hay = [e.title, e.desc, e.venue, e.organiser, e.ig, e.price].join(" ").toLowerCase();
+      const hay = [e.title, e.desc, e.venue, e.organiser, e.ig, e.price, e.priceDetail].join(" ").toLowerCase();
       if (!state.q.split(/\s+/).every((w) => hay.includes(w))) return false;
     }
     if (state.cats.size && !e.cats.some((c) => state.cats.has(c))) return false;
-    if (state.upcoming && status(e) === "past") return false;
     if (state.free && !isFree(e)) return false;
     if (state.tickets && !e.tickets) return false;
     if (state.savedOnly && !saved.has(e.id)) return false;
@@ -73,6 +87,7 @@
 
   /* ---------- pieces ---------- */
   const ICON_LINK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+  const ICON_TICKET = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>';
   const ICON_BOOK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
 
   function poster(e, big) {
@@ -89,7 +104,7 @@
     const out = [];
     if (st === "today") out.push('<span class="tag today">Today</span>');
     if (st === "now") out.push('<span class="tag now">On now</span>');
-    if (st === "past") out.push('<span class="tag past">Past</span>');
+    if (st === "upcoming" && daysUntil(e.start) === 1) out.push('<span class="tag today">Tomorrow</span>');
     if (isFree(e)) out.push('<span class="tag free">Free</span>');
     return out.length ? `<div class="tags">${out.join("")}</div>` : "";
   }
@@ -97,12 +112,18 @@
     const isSaved = saved.has(e.id);
     return `<article class="card" data-id="${e.id}">
       <button class="save-btn" data-save="${e.id}" aria-pressed="${isSaved}" aria-label="${isSaved ? "Remove from" : "Save to"} my finds">${ICON_BOOK}</button>
-      ${e.cover ? `<div class="card-media">${poster(e)}</div>` : ""}
+      ${e.flyer || e.cover ? `<div class="card-media">${media(e)}</div>` : ""}
       <div class="panel">
         ${tags(e)}
+        <p class="when">${esc(dateLabel(e))}${e.time ? " · " + esc(e.time) : ""}</p>
         <p class="desc">${esc(e.desc)}</p>
+        <p class="where">${esc(e.venue || "")}</p>
         <hr />
         <h3 class="card-title"><a class="stretch" href="#find=${e.id}">${esc(e.title)}</a></h3>
+        <div class="card-foot">
+          <span class="price">${esc(e.price || "")}</span>
+          ${ticketBtn(e, "btn-sm card-cta")}
+        </div>
         <div class="domain">${ICON_LINK}<span>${esc(domain(linkOf(e)))}</span></div>
       </div>
     </article>`;
@@ -114,12 +135,15 @@
       e.time && ["Time", e.time],
       e.venue && ["Venue", e.venue],
       e.price && ["Price", e.price],
+      e.priceDetail && ["Ticket types", e.priceDetail],
+      e.contact && ["Contact", e.contact],
       e.organiser && ["Organiser", e.organiser],
       e.ig && ["Instagram", `<a href="https://www.instagram.com/${esc(e.ig)}/" target="_blank" rel="noopener">@${esc(e.ig)}</a>`],
       e.x && ["X", `<a href="https://x.com/${esc(e.x)}" target="_blank" rel="noopener">@${esc(e.x)}</a>`]
     ].filter(Boolean);
     const isSaved = saved.has(e.id);
-    return `${poster(e, true)}
+    return `${media(e, true)}
+      ${e.flyer && e.flyerFrom ? `<p class="credit">Flyer: ${esc(e.flyerFrom)}</p>` : ""}
       <div class="panel">
         ${tags(e)}
         <h2 class="detail-title" ${inGallery ? "" : 'id="mTitle"'}>${esc(e.title)}</h2>
@@ -127,7 +151,7 @@
         <dl class="facts">${facts.map(([k, v]) => `<div class="fact"><dt>${k}</dt><dd>${k === "Instagram" || k === "X" ? v : esc(v)}</dd></div>`).join("")}</dl>
         ${e.note ? `<p class="note">Heads up: ${esc(e.note)}</p>` : ""}
         <div class="actions">
-          ${e.tickets ? `<a class="btn btn-coral" href="${esc(e.tickets)}" target="_blank" rel="noopener">${/^(instagram\.com|x\.com|wa\.me)$/.test(domain(e.tickets)) ? "Contact organiser" : "Get tickets"}</a>` : ""}
+          ${ticketBtn(e)}
           <a class="btn btn-line" href="${esc(e.source)}" target="_blank" rel="noopener">${ICON_LINK} ${esc(domain(e.source))}</a>
           <button class="btn btn-line" data-ics="${e.id}">Add to calendar</button>
           <button class="btn btn-line" data-save="${e.id}" aria-pressed="${isSaved}">${isSaved ? "Saved" : "Save"}</button>
@@ -142,7 +166,7 @@
     const w = feed.clientWidth || window.innerWidth;
     return w >= 900 ? 4 : w >= 680 ? 3 : w >= 440 ? 2 : 1;
   }
-  const estimate = (e) => (e.cover ? 240 : 0) + 120 + Math.min(e.desc.length, 360) * 0.42;
+  const estimate = (e) => (e.flyer ? 290 : e.cover ? 210 : 0) + 190 + Math.min(e.desc.length, 360) * 0.42;
 
   function render() {
     const groups = grouped();
@@ -152,7 +176,9 @@
     updateBadge();
 
     if (!groups.length) {
-      feed.innerHTML = `<div class="empty"><strong>No finds match</strong>Try another search or clear the filters.</div>`;
+      feed.innerHTML = EVENTS.length
+        ? `<div class="empty"><strong>No finds match</strong>Try another search or clear the filters.</div>`
+        : `<div class="empty"><strong>That's a wrap</strong>Every event in this collection has passed. See you next December.</div>`;
       $("#jumpLabel").textContent = "Jump to section";
       return;
     }
@@ -189,7 +215,7 @@
       s.items.map((e) => {
         n++;
         return `<button class="g-tile" data-gi="${n}" aria-current="${n === state.gi}">
-          ${e.cover ? poster(e) : `<div class="g-tile-text">${esc(e.title)}<small>${esc(dateLabel(e))}</small></div>`}
+          ${e.flyer || e.cover ? media(e) : `<div class="g-tile-text">${esc(e.title)}<small>${esc(dateLabel(e))}</small></div>`}
         </button>`;
       }).join("")).join("");
     feed.innerHTML = `<div class="gallery">
@@ -241,7 +267,7 @@
     $("#catChips").innerHTML = CATS.map((c) => `<button class="chip" data-cat="${c.id}" aria-pressed="${state.cats.has(c.id)}">${esc(c.label)}</button>`).join("");
   }
   function activeFilterCount() {
-    return state.cats.size + [state.upcoming, state.free, state.tickets, state.savedOnly, state.order !== "curated"].filter(Boolean).length;
+    return state.cats.size + [state.free, state.tickets, state.savedOnly, state.order !== "curated"].filter(Boolean).length;
   }
   function updateBadge() {
     const n = activeFilterCount();
@@ -387,8 +413,7 @@
       if (a === "top") window.scrollTo(0, 0);
       if (a === "copy") share(C.title, pageUrl());
       if (a === "calendar") {
-        const up = EVENTS.filter((e) => status(e) !== "past");
-        downloadIcs(up, "abuja-december-2026.ics");
+        downloadIcs(EVENTS, "abuja-december-2026.ics");
       }
       if (a === "sources") $(".sources").open = true;
     }
@@ -409,13 +434,13 @@
     state.cats.has(c.dataset.cat) ? state.cats.delete(c.dataset.cat) : state.cats.add(c.dataset.cat);
     renderChips(); state.gi = 0; render();
   });
-  [["#fUpcoming", "upcoming"], ["#fFree", "free"], ["#fTickets", "tickets"], ["#fSaved", "savedOnly"]].forEach(([sel, k]) => {
+  [["#fFree", "free"], ["#fTickets", "tickets"], ["#fSaved", "savedOnly"]].forEach(([sel, k]) => {
     $(sel).addEventListener("change", (ev) => { state[k] = ev.target.checked; state.gi = 0; render(); });
   });
   $$('input[name="order"]').forEach((r) => r.addEventListener("change", () => { state.order = r.value; render(); }));
   $("#clearFilters").addEventListener("click", () => {
-    state.cats.clear(); state.upcoming = state.free = state.tickets = state.savedOnly = false; state.order = "curated";
-    $("#fUpcoming").checked = $("#fFree").checked = $("#fTickets").checked = $("#fSaved").checked = false;
+    state.cats.clear(); state.free = state.tickets = state.savedOnly = false; state.order = "curated";
+    $("#fFree").checked = $("#fTickets").checked = $("#fSaved").checked = false;
     $('input[name="order"][value="curated"]').checked = true;
     renderChips(); render();
   });
@@ -458,8 +483,11 @@
 
     ["#menuSubmit", "#submitTop", "#submitFoot", "#addBtn", "#commentBtn"].forEach((s) => ($(s).href = C.submitUrl));
 
-    const featured = ["seyi-vibez-apitainment", "cavy-fest-abuja", "llona-on-the-road"].map((id) => byId[id]).filter(Boolean);
-    $("#fan").innerHTML = featured.map((e) => `<a class="fan-card" href="#find=${e.id}" aria-label="${esc(e.title)}">${poster(e)}</a>`).join("");
+    /* The three soonest upcoming finds that have a flyer (posters as a fallback). */
+    const soon = EVENTS.slice().sort((x, y) => x.start.localeCompare(y.start));
+    const featured = soon.filter((e) => e.flyer).concat(soon.filter((e) => !e.flyer && e.cover)).slice(0, 3);
+    $("#fan").innerHTML = featured.map((e) => `<a class="fan-card" href="#find=${e.id}" aria-label="${esc(e.title)}">${media(e)}</a>`).join("");
+    $("#fan").hidden = !featured.length;
 
     $("#backBtn").addEventListener("click", () => {
       if (document.referrer && new URL(document.referrer).origin === location.origin) history.back();
@@ -484,10 +512,16 @@
     $("#shareDock").addEventListener("click", () => share(C.title, pageUrl()));
 
     const upd = fmt(C.updated, { day: "numeric", month: "long", year: "numeric" });
-    $("#footText").textContent = `${EVENTS.length} Abuja events for December 2026 and New Year, curated by ${C.curator} from organisers' ticket pages, Instagram and X posts and public listings. Last checked ${upd}. Where sources disagree, the card says so.`;
-    const srcs = Array.from(new Set(EVENTS.map((e) => e.source)));
+    $("#footText").textContent = `${EVENTS.length} Abuja events for December 2026 and New Year, curated by ${C.curator} from organisers' ticket pages, Instagram and X posts and public listings. Last checked ${upd}. Finished events drop off automatically. Where sources disagree, the card says so.`;
+    const srcs = Array.from(new Set(window.EVENTS.map((e) => e.source)));
     $("#sourceList").innerHTML = srcs.map((u) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(domain(u))}${new URL(u).pathname.length > 1 ? esc(new URL(u).pathname.replace(/\/$/, "")) : ""}</a></li>`).join("");
   }
+
+  /* When the date changes in Abuja (page left open past midnight), reload so finished events drop off. */
+  setInterval(() => {
+    const now = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
+    if (now !== TODAY) location.reload();
+  }, 5 * 60 * 1000);
 
   /* ---------- boot ---------- */
   setupChrome();

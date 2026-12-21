@@ -91,6 +91,18 @@ All content is in [`data/events.js`](data/events.js). Copy an existing entry and
 
 To change the page title, owner/curator name, intro text or where submissions go, edit `window.COLLECTION` at the top of the same file.
 
+## Publishing a submitted event
+
+Submissions from the "Suggest an event" form arrive in your Formspree inbox (formspree.io → your form → Submissions) and by email. Nothing goes on the site until you add it.
+
+1. **Check it.** Look up the organiser's Instagram, X or ticket page and make sure the date, venue, price and ticket link match. Skip anything you can't confirm.
+2. **Save the flyer** (if one was attached) and give it a short name such as `rooftop-countdown.jpg`.
+3. **Upload the flyer on GitHub.** Open the repo → `assets/flyers` → **Add file → Upload files**, drop the image in, and press **Commit changes**.
+4. **Add the event.** Open `data/events.js` → the pencil (Edit) icon. Copy any existing entry, paste it just above the final `];`, and change the fields: `id`, `title`, `desc`, `start` (and `end`), `time`, `venue`, `price`, `tickets`, `source`, `cats`, plus `flyer: "assets/flyers/rooftop-countdown.jpg"`. Add `family: true` if it's for families. You can leave out `section`; the site places the event by its date.
+5. **Commit changes.** GitHub Pages updates the live site in a minute or two. The event drops off by itself after its date.
+
+If GitHub flags a syntax error, it's almost always a missing comma between entries or a missing quote.
+
 ## Sources
 
 Event details were last checked on 21 December 2026. They come from organisers' own ticket and booking pages (cavyfest.com, Apitix, On The House, Gospel After Hours, pv.pro, JAV, Abuja Continental, Jabi Lake Mall), organiser posts on X and Instagram, and public listings and guides (Visit Abuja, Abuja City, BusinessDay, ThisDay, BellaNaija). The site footer lists every source link. Where a flyer and a listing disagree (for example the JAV village price), the card follows the organiser.

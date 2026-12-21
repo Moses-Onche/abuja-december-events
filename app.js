@@ -494,9 +494,6 @@
     document.title = C.title;
     $("#title").textContent = C.title;
     $("#count").textContent = EVENTS.length + " finds";
-    $("#avatar").textContent = C.curatorInitials;
-    $("#curatorName").textContent = C.curator;
-    $("#curator").addEventListener("click", () => $("#sources").scrollIntoView());
 
     const short = C.blurb.slice(0, 150).replace(/\s+\S*$/, "") + "…";
     let open = false;
@@ -536,7 +533,7 @@
     $("#shareDock").addEventListener("click", () => share(C.title, pageUrl()));
 
     const upd = fmt(C.updated, { day: "numeric", month: "long", year: "numeric" });
-    $("#footText").textContent = `${EVENTS.length} Abuja events for December 2026 and New Year, curated by ${C.curator} from organisers' ticket pages, Instagram and X posts and public listings. Last checked ${upd}. Finished events drop off automatically. Where sources disagree, the card says so.`;
+    $("#footText").textContent = `${EVENTS.length} Abuja events for December 2026 and New Year, curated from organisers' ticket pages, Instagram and X posts and public listings. Last checked ${upd}. Finished events drop off automatically. Where sources disagree, the card says so.`;
     const srcs = Array.from(new Set(window.EVENTS.map((e) => e.source)));
     $("#sourceList").innerHTML = srcs.map((u) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(domain(u))}${new URL(u).pathname.length > 1 ? esc(new URL(u).pathname.replace(/\/$/, "")) : ""}</a></li>`).join("");
   }
@@ -549,9 +546,8 @@
 
   /* ---------- disclaimer ---------- */
   function disclaimerHtml() {
-    const o = esc(C.owner || C.curator);
-    return `<p>This site is an independent events listing run by ${o}. ${o} is not the organiser of any event listed here and has no affiliation with any event organiser, promoter, venue or ticket seller.</p>
-      <p>${o} accepts no legal liability for fraudulent, cancelled or misrepresented events, for criminal activity connected to any event, or for any loss, injury or damage arising from attending an event or buying a ticket. Listings are for information only and can change without notice.</p>
+    return `<p>This site is an independent events listing. Its owner is not the organiser of any event listed here and has no affiliation with any event organiser, promoter, venue or ticket seller.</p>
+      <p>The site and its owner accept no legal liability for fraudulent, cancelled or misrepresented events, for criminal activity connected to any event, or for any loss, injury or damage arising from attending an event or buying a ticket. Listings are for information only and can change without notice.</p>
       <p>Check details with the organiser, buy only from official channels, and report a suspicious listing <a href="${esc(C.issuesUrl || C.submitUrl)}" target="_blank" rel="noopener">here</a>.</p>`;
   }
 

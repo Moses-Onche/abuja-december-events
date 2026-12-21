@@ -16,14 +16,11 @@
 
 window.COLLECTION = {
   title: "Detty December 2026 Abuja Events & Tickets",
-  curator: "Moses Onche",
-  curatorInitials: "MO",
   updated: "2026-12-21",
   blurb:
     "Your Detty December 2026 Abuja events calendar: concerts, Christmas Eve parties, Boxing Day raves, New Year's Eve dinners and Christmas villages, with prices and ticket links in one place. " +
     "Events drop off the list once their date has passed, so everything you see is still ahead of you. " +
     "Details change fast in December, so confirm with the organiser and only buy from the official link.",
-  owner: "Moses Onche",
   /* Where the "Suggest an event" form sends submissions. Paste the endpoint of a form service that
      accepts file uploads (multipart POST), e.g. a Formspree, Basin or Getform form. If left empty,
      the form opens a pre-filled GitHub issue instead and asks the visitor to attach the flyer there. */

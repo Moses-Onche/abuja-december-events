@@ -28,7 +28,7 @@
           <a role="menuitem" href="#" data-action="top">All events</a>
           <a role="menuitem" href="#" data-action="calendar">Download upcoming events (.ics)</a>
           <a role="menuitem" href="#sources" data-action="sources">Sources</a>
-          <a role="menuitem" id="menuSubmit" target="_blank" rel="noopener">Suggest an event</a>
+          <a role="menuitem" href="#suggest" data-suggest>Suggest an event</a>
         </div>
       </div>
     </div>
@@ -40,7 +40,7 @@
     </div>
 
     <div class="topbar-right">
-      <a class="btn btn-soft" id="submitTop" target="_blank" rel="noopener">Suggest event</a>
+      <a class="btn btn-soft" id="submitTop" href="#suggest" data-suggest>Suggest event</a>
       <button class="btn btn-coral" id="shareTop">Share</button>
     </div>
   </header>
@@ -82,6 +82,7 @@
       </section>
 
       <p class="blurb" id="blurb"><span id="blurbText"></span> <button class="link-btn" id="blurbMore">More</button></p>
+      <p class="notice"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>Independent listing. No affiliation with any event organiser, and no liability for fraudulent events or criminal activity. <a href="#disclaimer">Read the disclaimer</a>.</span></p>
 
       <div class="controls">
         <div class="controls-left">
@@ -102,6 +103,7 @@
               <p class="pop-label">Category</p>
               <div class="chips" id="catChips"></div>
               <p class="pop-label">Show</p>
+              <label class="toggle"><input type="checkbox" id="fFamily" /> <span>Family friendly</span></label>
               <label class="toggle"><input type="checkbox" id="fFree" /> <span>Free entry</span></label>
               <label class="toggle"><input type="checkbox" id="fTickets" /> <span>Has a ticket link</span></label>
               <label class="toggle"><input type="checkbox" id="fSaved" /> <span>My saved finds</span></label>
@@ -129,20 +131,23 @@
             <p class="foot-title">About this collection</p>
             <p class="foot-text" id="footText"></p>
           </div>
-          <a class="btn btn-soft" id="submitFoot" target="_blank" rel="noopener">Suggest an event</a>
+          <a class="btn btn-soft" id="submitFoot" href="#suggest" data-suggest>Suggest an event</a>
         </div>
         <details class="sources">
           <summary>Sources checked</summary>
           <ul id="sourceList"></ul>
         </details>
-        <p class="foot-small">Not affiliated with any organiser or ticketing site. Always buy from the official link; resold and fake tickets circulate around big December shows.</p>
+        <section class="disclaimer" id="disclaimer" aria-labelledby="disclaimerTitle">
+          <h2 id="disclaimerTitle">Disclaimer</h2>
+          <div class="disclaimer-text"></div>
+        </section>
       </footer>
     </div>
   </main>
 
   <div class="dock" role="toolbar" aria-label="Collection actions">
     <button class="dock-btn" id="reactBtn" aria-pressed="false"><span class="heart" aria-hidden="true">❤️</span><span id="reactCount">1</span></button>
-    <a class="dock-btn round" id="addBtn" aria-label="Suggest an event" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></a>
+    <a class="dock-btn round" id="addBtn" aria-label="Suggest an event" href="#suggest" data-suggest><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></a>
     <a class="dock-btn" id="commentBtn" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Comment</span></a>
     <span class="dock-sep" aria-hidden="true"></span>
     <button class="dock-btn round" id="shareDock" aria-label="Share"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
@@ -163,9 +168,80 @@
     </article>
   </div>
 
+  <div class="modal" id="suggestModal" hidden>
+    <div class="modal-backdrop" data-close-suggest></div>
+    <article class="modal-card suggest-card" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+      <div class="modal-top">
+        <div>
+          <h2 class="detail-title" id="sTitle">Suggest an event</h2>
+          <p class="suggest-sub">Hosting something in Abuja this season? Send the details and flyer. Every submission is reviewed before it's listed.</p>
+        </div>
+        <button class="icon-btn" data-close-suggest aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+
+      <form id="suggestForm" class="panel suggest-form" novalidate>
+        <fieldset>
+          <legend>The event</legend>
+          <label class="field full"><span>Event name *</span><input name="name" required maxlength="120" placeholder="e.g. Wuse 2 Rooftop Countdown" /></label>
+          <label class="field"><span>Start date *</span><input name="start_date" type="date" required /></label>
+          <label class="field"><span>End date</span><input name="end_date" type="date" /></label>
+          <label class="field"><span>Start time</span><input name="start_time" type="time" /></label>
+          <label class="field"><span>End time</span><input name="end_time" type="time" /></label>
+          <label class="field full"><span>Venue and address *</span><input name="venue" required maxlength="160" placeholder="Venue, street, area" /></label>
+          <label class="field"><span>Category *</span>
+            <select name="category" required>
+              <option value="">Choose one</option>
+              <option>Concert</option><option>Party & nightlife</option><option>Christmas & family</option>
+              <option>Dinner or brunch</option><option>Arts & culture</option><option>Comedy & theatre</option><option>Sport</option><option>Other</option>
+            </select>
+          </label>
+          <label class="field"><span>Price / ticket types *</span><input name="price" required maxlength="160" placeholder="Regular ₦10,000 · VIP ₦25,000 · or Free" /></label>
+          <label class="field full"><span>Ticket or RSVP link</span><input name="ticket_link" type="url" placeholder="https://" /></label>
+          <label class="field full"><span>Description *</span><textarea name="description" required maxlength="800" rows="4" placeholder="What happens, who's performing, dress code, age limit…"></textarea><small class="count" data-count-for="description">0 / 800</small></label>
+          <label class="check"><input type="checkbox" name="family_friendly" value="yes" /> <span>Family friendly (suitable for children)</span></label>
+          <label class="check"><input type="checkbox" name="adults_only" value="yes" /> <span>18+ only</span></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Flyer</legend>
+          <label class="upload" id="uploadZone">
+            <input type="file" name="flyer" id="flyerInput" accept="image/jpeg,image/png,image/webp" />
+            <span class="upload-empty"><strong>Upload your flyer</strong><small>JPG, PNG or WebP, up to 5 MB</small></span>
+            <img id="flyerPreview" alt="Flyer preview" hidden />
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>You (not published)</legend>
+          <label class="field"><span>Organiser name *</span><input name="organiser" required maxlength="100" autocomplete="name" /></label>
+          <label class="field"><span>Instagram or X handle</span><input name="handle" maxlength="60" placeholder="@yourevent" /></label>
+          <label class="field"><span>Email *</span><input name="email" type="email" required autocomplete="email" /></label>
+          <label class="field"><span>Phone / WhatsApp</span><input name="phone" type="tel" maxlength="30" autocomplete="tel" /></label>
+          <input class="hp" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        </fieldset>
+
+        <div class="disclaimer small">
+          <strong>Before you submit</strong>
+          <div class="disclaimer-text"></div>
+          <p>Submissions are reviewed and may be edited, rejected or removed at any time. Submitting doesn't guarantee a listing.</p>
+        </div>
+        <label class="check agree"><input type="checkbox" name="agree" value="yes" required /> <span>I am the organiser or have their permission, the details are accurate, I have the right to share this flyer, and I take full responsibility for this event. I have read the disclaimer. *</span></label>
+
+        <p class="form-error" id="suggestError" role="alert" hidden></p>
+        <div class="form-actions">
+          <button type="button" class="btn btn-line" data-close-suggest>Cancel</button>
+          <button type="submit" class="btn btn-coral" id="suggestSubmit">Submit event</button>
+        </div>
+      </form>
+
+      <div class="panel suggest-done" id="suggestDone" hidden></div>
+    </article>
+  </div>
+
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="data/events.js"></script>
+  <script src="data/auto-events.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

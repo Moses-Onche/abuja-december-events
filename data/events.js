@@ -11,6 +11,7 @@
  *   cta      label for the ticket button (defaults to "Get tickets")
  *   flyer    organiser's flyer in assets/flyers/ (optional; otherwise `cover` draws a poster)
  *   flyerFrom where the flyer was published
+ *   family   true when the organiser or listing says the event is for families or children
  */
 
 window.COLLECTION = {
@@ -22,6 +23,14 @@ window.COLLECTION = {
     "Your Detty December 2026 Abuja events calendar: concerts, Christmas Eve parties, Boxing Day raves, New Year's Eve dinners and Christmas villages, with prices and ticket links in one place. " +
     "Events drop off the list once their date has passed, so everything you see is still ahead of you. " +
     "Details change fast in December, so confirm with the organiser and only buy from the official link.",
+  owner: "Moses Onche",
+  /* Where the "Suggest an event" form sends submissions. Paste the endpoint of a form service that
+     accepts file uploads (multipart POST), e.g. a Formspree, Basin or Getform form. If left empty,
+     the form opens a pre-filled GitHub issue instead and asks the visitor to attach the flyer there. */
+  submitEndpoint: "",
+  /* Fallback if there's no endpoint: the form opens the visitor's email app addressed here. */
+  submitEmail: "",
+  issuesUrl: "https://github.com/Moses-Onche/abuja-december-events/issues",
   submitUrl: "https://github.com/Moses-Onche/abuja-december-events/issues/new?title=New%20event%3A%20&body=Name%3A%0ADate%20and%20time%3A%0AVenue%3A%0APrice%3A%0ATicket%20or%20Instagram%20link%3A"
 };
 
@@ -35,12 +44,14 @@ window.CATEGORIES = [
 ];
 
 window.SECTIONS = [
-  { id: "dec-21-23", title: "December 21-23", blurb: "Highlife, opera and the Christmas villages filling up." },
-  { id: "dec-24-25", title: "Christmas Eve & Christmas Day", blurb: "Gospel nights, open-bar parties, comedy and family brunches." },
-  { id: "dec-26-27", title: "Boxing Day weekend", blurb: "R&B singalongs, raves and poolside afternoons." },
-  { id: "dec-29-31", title: "December 29-31", blurb: "The last concerts of 2026 and where to cross over." },
-  { id: "new-year", title: "New Year's Day", blurb: "Laughs and a long brunch to start 2027." },
-  { id: "all-season", title: "Christmas villages", blurb: "Open every evening until 3 January." }
+  /* from/to tell the daily check which section a newly found event belongs in. */
+  { id: "dec-21-23", from: "2026-12-21", to: "2026-12-23", title: "December 21-23", blurb: "Highlife, opera and the Christmas villages filling up." },
+  { id: "dec-24-25", from: "2026-12-24", to: "2026-12-25", title: "Christmas Eve & Christmas Day", blurb: "Gospel nights, open-bar parties, comedy and family brunches." },
+  { id: "dec-26-27", from: "2026-12-26", to: "2026-12-28", title: "Boxing Day weekend", blurb: "R&B singalongs, raves and poolside afternoons." },
+  { id: "dec-29-31", from: "2026-12-29", to: "2026-12-31", title: "December 29-31", blurb: "The last concerts of 2026 and where to cross over." },
+  { id: "new-year", from: "2027-01-01", to: "2027-01-03", title: "New Year's Day", blurb: "Laughs and a long brunch to start 2027." },
+  { id: "all-season", title: "Christmas villages", blurb: "Open every evening until 3 January." },
+  { id: "more", title: "More events", blurb: "Recently added and further ahead." }
 ];
 
 window.EVENTS = [
@@ -85,6 +96,7 @@ window.EVENTS = [
   },
   {
     id: "continental-wonderland",
+    family: true,
     section: "dec-21-23",
     title: "Christmas Wonderland Village at Abuja Continental (Dec 23–27)",
     desc: "Five days of virtual reality games, Santa's House, food and drink stalls and Christmas shopping at the hotel. Admission covers all the games. Free for children aged three and under, and for the hotel's festive brunch guests. Pre-order by bank transfer (details on the hotel's page), then call Nancy to confirm.",
@@ -155,6 +167,7 @@ window.EVENTS = [
   },
   {
     id: "christmas-in-d-city",
+    family: true,
     section: "dec-24-25",
     title: "Christmas in D City: A Family Comedy Show",
     desc: "Chuks D General's long-running Christmas Day comedy show with family games, music and dance in the hotel's Congress Hall. Listed from ₦10,000 with tables up to ₦5,000,000; ticket details are posted on @chuksdgeneral or by phone.",
@@ -168,6 +181,7 @@ window.EVENTS = [
   },
   {
     id: "johnwood-christmas-brunch",
+    family: true,
     section: "dec-24-25",
     title: "Grand Christmas Day Family Brunch at Johnwood Hotel",
     desc: "Nigerian and continental buffet with live cooking stations, a Christmas dessert table and entertainment for the children. 15% off for a party of five; 5% off for early bookings.",
@@ -181,6 +195,7 @@ window.EVENTS = [
   },
   {
     id: "continental-festive-brunches",
+    family: true,
     section: "dec-24-25",
     title: "Christmas & Boxing Day Brunches at Abuja Continental (Dec 25–26)",
     desc: "Festive brunches at the hotel's new Atrium Restaurant on Christmas Day and Boxing Day. Brunch guests get into the Christmas Wonderland Village free.",
@@ -238,6 +253,7 @@ window.EVENTS = [
   },
   {
     id: "johnwood-boxing-day",
+    family: true,
     section: "dec-26-27",
     title: "Boxing Day Sip & Paint at Johnwood Hotel",
     desc: "A poolside day of swimming, sip and paint, food, drinks and games.",
@@ -251,6 +267,7 @@ window.EVENTS = [
   },
   {
     id: "jabi-lake-boxing-day",
+    family: true,
     section: "dec-26-27",
     title: "Boxing Day Celebration at Jabi Lake Mall",
     desc: "The mall's free Boxing Day celebration, with the JAV Techno Christmas village on site.",
@@ -306,6 +323,7 @@ window.EVENTS = [
   },
   {
     id: "ctm-auto-countdown",
+    family: true,
     section: "dec-29-31",
     title: "CTM Auto Countdown Festival 2027",
     desc: "A New Year's Eve car show and countdown at Harrow Park. Drift cars, music and the midnight countdown, running until 3 AM. VIP has its own area with seating and finger foods.",
@@ -388,6 +406,7 @@ window.EVENTS = [
   },
   {
     id: "crossover-services",
+    family: true,
     section: "dec-29-31",
     title: "Crossover services (New Year's Eve)",
     desc: "Most churches run watch-night services from about 9–10 PM until after midnight. Dunamis usually crosses over at the Glory Dome on Airport Road. Each church announces its own 2026 plans. The FCT Minister also announced a first New Year fireworks display at City Gate, but no time or viewing details had been published when we last checked.",
@@ -400,6 +419,7 @@ window.EVENTS = [
   /* ---------------- New Year's Day ---------------- */
   {
     id: "first-2-laff",
+    family: true,
     section: "new-year",
     title: "1st 2 Laff: New Year Comedy with Kobokomaster",
     desc: "Start 2027 laughing in the Congress Hall. The comedy line-up is announced on Kobokomaster's Instagram.",
@@ -428,6 +448,7 @@ window.EVENTS = [
   /* ---------------- Christmas villages ---------------- */
   {
     id: "jav-christmas-village",
+    family: true,
     section: "all-season",
     title: "JAV Christmas Village of Lights: Whimsical Christmas",
     desc: "Billed as having Africa's tallest Christmas tree, with 30+ free games, rides, live music, food, shopping and photos with Santa. Open daily 4:00–10:30 PM until 3 January. The ₦5,600 early-bird offer on the flyer has ended; tickets are now ₦8,000.",
@@ -442,6 +463,7 @@ window.EVENTS = [
   },
   {
     id: "jav-santas-ville",
+    family: true,
     section: "all-season",
     title: "JAV Santa's Ville: A White Christmas at Transcorp Hilton",
     desc: "Frosted-white Christmas village on the hotel grounds, with 30+ free games, shopping, entertainment and photos with Santa, plus The Merry Mixer. Open daily 4:00–10:30 PM until 3 January.",
@@ -456,6 +478,7 @@ window.EVENTS = [
   },
   {
     id: "jav-techno-christmas",
+    family: true,
     section: "all-season",
     title: "JAV Techno Christmas at Jabi Lake Mall",
     desc: "JAV's neon, futuristic Christmas village inside Jabi Lake Mall, with the same 30+ free games. Open daily 4:00–10:30 PM until 3 January. Tickets are sold at the desk; confirm the price there.",

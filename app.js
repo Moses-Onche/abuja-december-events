@@ -6,7 +6,15 @@
   const CATS = window.CATEGORIES;
   /* Today's date in Abuja. Events whose last day is before it are dropped from the page. */
   const TODAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
-  const EVENTS = window.EVENTS.filter((e) => (e.end || e.start) >= TODAY);
+  /* Hand-curated events plus any the daily check added (data/auto-events.js). Auto-added events
+     have no section, so they go to the section whose date range covers them, or "More events". */
+  function placeEvent(e) {
+    if (e.section) return e;
+    const day = e.start < TODAY ? TODAY : e.start;
+    const sec = SECTIONS.find((s) => s.from && day >= s.from && day <= s.to);
+    return Object.assign({ cats: [], desc: "" }, e, { section: sec ? sec.id : "more" });
+  }
+  const EVENTS = window.EVENTS.concat(window.AUTO_EVENTS || []).map(placeEvent).filter((e) => (e.end || e.start) >= TODAY);
   const byId = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -23,6 +31,7 @@
     q: "",
     cats: new Set(),
     free: false,
+    family: false,
     tickets: false,
     savedOnly: false,
     order: "curated",
@@ -36,6 +45,11 @@
     const o = { weekday: "short", day: "numeric", month: "short" };
     if (!e.end || e.end === e.start) return fmt(e.start, Object.assign({ year: "numeric" }, o));
     return fmt(e.start, o) + " – " + fmt(e.end, Object.assign({ year: "numeric" }, o));
+  }
+  function shortDate(e) {
+    const o = { weekday: "short", day: "numeric", month: "short" };
+    if (!e.end || e.end === e.start) return fmt(e.start, o);
+    return fmt(e.start, { day: "numeric", month: "short" }) + " – " + fmt(e.end, { day: "numeric", month: "short" });
   }
   function status(e) {
     const end = e.end || e.start;
@@ -72,6 +86,7 @@
     }
     if (state.cats.size && !e.cats.some((c) => state.cats.has(c))) return false;
     if (state.free && !isFree(e)) return false;
+    if (state.family && !e.family) return false;
     if (state.tickets && !e.tickets) return false;
     if (state.savedOnly && !saved.has(e.id)) return false;
     return true;
@@ -90,9 +105,13 @@
   const ICON_TICKET = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>';
   const ICON_BOOK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
 
+  function autoCover(e) {
+    let h = 0; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const big = e.title.replace(/\s*[(:—–-].*$/, "").toUpperCase().slice(0, 28);
+    return { tone: h % 11, kicker: shortDate(e), big, sub: (e.venue || "Abuja").split(",")[0] };
+  }
   function poster(e, big) {
-    if (!e.cover) return "";
-    const c = e.cover;
+    const c = e.cover || autoCover(e);
     return `<div class="poster tone-${c.tone}${big ? " big" : ""}" aria-hidden="true">
       <span class="poster-kicker">${esc(c.kicker)}</span>
       <span class="poster-big">${esc(c.big)}</span>
@@ -105,6 +124,7 @@
     if (st === "today") out.push('<span class="tag today">Today</span>');
     if (st === "now") out.push('<span class="tag now">On now</span>');
     if (st === "upcoming" && daysUntil(e.start) === 1) out.push('<span class="tag today">Tomorrow</span>');
+    if (e.family) out.push('<span class="tag family">Family friendly</span>');
     if (isFree(e)) out.push('<span class="tag free">Free</span>');
     return out.length ? `<div class="tags">${out.join("")}</div>` : "";
   }
@@ -112,19 +132,16 @@
     const isSaved = saved.has(e.id);
     return `<article class="card" data-id="${e.id}">
       <button class="save-btn" data-save="${e.id}" aria-pressed="${isSaved}" aria-label="${isSaved ? "Remove from" : "Save to"} my finds">${ICON_BOOK}</button>
-      ${e.flyer || e.cover ? `<div class="card-media">${media(e)}</div>` : ""}
+      <div class="card-media">${media(e)}${tags(e)}</div>
       <div class="panel">
-        ${tags(e)}
-        <p class="when">${esc(dateLabel(e))}${e.time ? " · " + esc(e.time) : ""}</p>
-        <p class="desc">${esc(e.desc)}</p>
-        <p class="where">${esc(e.venue || "")}</p>
-        <hr />
+        <p class="when">${esc(shortDate(e))}${e.time ? " · " + esc(e.time) : ""}</p>
         <h3 class="card-title"><a class="stretch" href="#find=${e.id}">${esc(e.title)}</a></h3>
+        <p class="where">${esc(e.venue || "")}</p>
+        <p class="desc">${esc(e.desc)}</p>
         <div class="card-foot">
           <span class="price">${esc(e.price || "")}</span>
           ${ticketBtn(e, "btn-sm card-cta")}
         </div>
-        <div class="domain">${ICON_LINK}<span>${esc(domain(linkOf(e)))}</span></div>
       </div>
     </article>`;
   }
@@ -162,11 +179,6 @@
 
   /* ---------- render ---------- */
   const feed = $("#feed");
-  function colCount() {
-    const w = feed.clientWidth || window.innerWidth;
-    return w >= 900 ? 4 : w >= 680 ? 3 : w >= 440 ? 2 : 1;
-  }
-  const estimate = (e) => (e.flyer ? 290 : e.cover ? 210 : 0) + 190 + Math.min(e.desc.length, 360) * 0.42;
 
   function render() {
     const groups = grouped();
@@ -184,16 +196,10 @@
     }
     if (state.view === "gallery") return renderGallery(groups);
 
-    const cols = colCount();
     feed.innerHTML = groups.map((s) => {
       let body;
       if (state.view === "grid") {
-        const colsArr = Array.from({ length: cols }, () => ({ h: 0, html: [] }));
-        s.items.forEach((e) => {
-          const c = colsArr.reduce((a, b) => (b.h < a.h ? b : a));
-          c.html.push(card(e)); c.h += estimate(e);
-        });
-        body = `<div class="masonry">${colsArr.map((c) => `<div class="masonry-col">${c.html.join("")}</div>`).join("")}</div>`;
+        body = `<div class="grid">${s.items.map(card).join("")}</div>`;
       } else {
         body = `<div class="list">${s.items.map(card).join("")}</div>`;
       }
@@ -215,7 +221,7 @@
       s.items.map((e) => {
         n++;
         return `<button class="g-tile" data-gi="${n}" aria-current="${n === state.gi}">
-          ${e.flyer || e.cover ? media(e) : `<div class="g-tile-text">${esc(e.title)}<small>${esc(dateLabel(e))}</small></div>`}
+          ${media(e)}
         </button>`;
       }).join("")).join("");
     feed.innerHTML = `<div class="gallery">
@@ -267,7 +273,7 @@
     $("#catChips").innerHTML = CATS.map((c) => `<button class="chip" data-cat="${c.id}" aria-pressed="${state.cats.has(c.id)}">${esc(c.label)}</button>`).join("");
   }
   function activeFilterCount() {
-    return state.cats.size + [state.free, state.tickets, state.savedOnly, state.order !== "curated"].filter(Boolean).length;
+    return state.cats.size + [state.free, state.family, state.tickets, state.savedOnly, state.order !== "curated"].filter(Boolean).length;
   }
   function updateBadge() {
     const n = activeFilterCount();
@@ -434,13 +440,13 @@
     state.cats.has(c.dataset.cat) ? state.cats.delete(c.dataset.cat) : state.cats.add(c.dataset.cat);
     renderChips(); state.gi = 0; render();
   });
-  [["#fFree", "free"], ["#fTickets", "tickets"], ["#fSaved", "savedOnly"]].forEach(([sel, k]) => {
+  [["#fFamily", "family"], ["#fFree", "free"], ["#fTickets", "tickets"], ["#fSaved", "savedOnly"]].forEach(([sel, k]) => {
     $(sel).addEventListener("change", (ev) => { state[k] = ev.target.checked; state.gi = 0; render(); });
   });
   $$('input[name="order"]').forEach((r) => r.addEventListener("change", () => { state.order = r.value; render(); }));
   $("#clearFilters").addEventListener("click", () => {
-    state.cats.clear(); state.free = state.tickets = state.savedOnly = false; state.order = "curated";
-    $("#fFree").checked = $("#fTickets").checked = $("#fSaved").checked = false;
+    state.cats.clear(); state.free = state.family = state.tickets = state.savedOnly = false; state.order = "curated";
+    $("#fFamily").checked = $("#fFree").checked = $("#fTickets").checked = $("#fSaved").checked = false;
     $('input[name="order"][value="curated"]').checked = true;
     renderChips(); render();
   });
@@ -481,7 +487,8 @@
     $("#blurbMore").addEventListener("click", () => { open = !open; paint(); });
     paint();
 
-    ["#menuSubmit", "#submitTop", "#submitFoot", "#addBtn", "#commentBtn"].forEach((s) => ($(s).href = C.submitUrl));
+    $("#commentBtn").href = C.issuesUrl || C.submitUrl;
+    $$(".disclaimer-text").forEach((el) => { el.innerHTML = disclaimerHtml(); });
 
     /* The three soonest upcoming finds that have a flyer (posters as a fallback). */
     const soon = EVENTS.slice().sort((x, y) => x.start.localeCompare(y.start));
@@ -523,14 +530,121 @@
     if (now !== TODAY) location.reload();
   }, 5 * 60 * 1000);
 
+  /* ---------- disclaimer ---------- */
+  function disclaimerHtml() {
+    const o = esc(C.owner || C.curator);
+    return `<p>This site is an independent events listing run by ${o}. ${o} is not the organiser of any event listed here and has no affiliation with any event organiser, promoter, venue or ticket seller.</p>
+      <p>${o} accepts no legal liability for fraudulent, cancelled or misrepresented events, for criminal activity connected to any event, or for any loss, injury or damage arising from attending an event or buying a ticket. Listings are for information only and can change without notice.</p>
+      <p>Check details with the organiser, buy only from official channels, and report a suspicious listing <a href="${esc(C.issuesUrl || C.submitUrl)}" target="_blank" rel="noopener">here</a>.</p>`;
+  }
+
+  /* ---------- suggest an event ---------- */
+  const sModal = $("#suggestModal");
+  const sForm = $("#suggestForm");
+  let sLastFocus = null;
+  function openSuggest() {
+    closePops();
+    sLastFocus = document.activeElement;
+    sForm.hidden = false; $("#suggestDone").hidden = true; $("#suggestError").hidden = true;
+    sModal.hidden = false; document.body.style.overflow = "hidden";
+    sForm.querySelector('[name="start_date"]').min = TODAY;
+    sForm.querySelector('[name="end_date"]').min = TODAY;
+    setTimeout(() => sForm.querySelector('[name="name"]').focus(), 30);
+  }
+  function closeSuggest() {
+    sModal.hidden = true; document.body.style.overflow = "";
+    if (location.hash === "#suggest") history.replaceState(null, "", location.pathname + location.search);
+    if (sLastFocus && sLastFocus.focus) sLastFocus.focus();
+  }
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest("[data-suggest]")) { ev.preventDefault(); openSuggest(); }
+    else if (ev.target.closest("[data-close-suggest]")) { ev.preventDefault(); closeSuggest(); }
+  });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !sModal.hidden) closeSuggest(); });
+  if (location.hash === "#suggest") openSuggest();
+
+  const flyerInput = $("#flyerInput");
+  flyerInput.addEventListener("change", () => {
+    const f = flyerInput.files[0], img = $("#flyerPreview");
+    if (!f) { img.hidden = true; $("#uploadZone").classList.remove("has-file"); return; }
+    img.src = URL.createObjectURL(f); img.hidden = false; $("#uploadZone").classList.add("has-file");
+  });
+  $$("[data-count-for]").forEach((c) => {
+    const input = sForm.querySelector(`[name="${c.dataset.countFor}"]`);
+    const upd = () => (c.textContent = `${input.value.length} / ${input.maxLength}`);
+    input.addEventListener("input", upd);
+  });
+
+  function suggestionError(fd) {
+    for (const el of sForm.querySelectorAll("[required]")) {
+      if (el.type === "checkbox" ? !el.checked : !String(el.value).trim()) {
+        el.focus();
+        return el.name === "agree" ? "Please tick the confirmation box to submit." : "Please fill in every field marked *.";
+      }
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(fd.get("email"))) return "Please enter a valid email address.";
+    if (fd.get("start_date") < TODAY) return "The start date can't be in the past.";
+    if (fd.get("end_date") && fd.get("end_date") < fd.get("start_date")) return "The end date is before the start date.";
+    const link = fd.get("ticket_link");
+    if (link && !/^https?:\/\//i.test(link)) return "The ticket link should start with https://";
+    const f = flyerInput.files[0];
+    if (f && !/^image\/(jpeg|png|webp)$/.test(f.type)) return "The flyer must be a JPG, PNG or WebP image.";
+    if (f && f.size > 5 * 1024 * 1024) return "The flyer is larger than 5 MB.";
+    return "";
+  }
+  function summary(fd, withContact) {
+    const v = (k) => String(fd.get(k) || "").trim();
+    const lines = [
+      ["Event", v("name")], ["Dates", v("start_date") + (v("end_date") ? " to " + v("end_date") : "")],
+      ["Time", [v("start_time"), v("end_time")].filter(Boolean).join(" – ")], ["Venue", v("venue")],
+      ["Category", v("category")], ["Price", v("price")], ["Tickets", v("ticket_link")],
+      ["Family friendly", v("family_friendly") ? "Yes" : "No"], ["18+ only", v("adults_only") ? "Yes" : "No"],
+      ["Organiser", v("organiser")], ["Handle", v("handle")]
+    ];
+    if (withContact) lines.push(["Email", v("email")], ["Phone", v("phone")]);
+    return lines.filter(([, x]) => x).map(([k, x]) => `**${k}:** ${x}`).join("\n") + "\n\n**Description**\n" + v("description") +
+      "\n\n_Submitter confirmed they are the organiser or have permission, the details are accurate, and they accept the disclaimer._";
+  }
+  function done(html) { sForm.hidden = true; const d = $("#suggestDone"); d.innerHTML = html; d.hidden = false; d.scrollIntoView({ block: "nearest" }); }
+
+  sForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const fd = new FormData(sForm);
+    const err = $("#suggestError");
+    const msg = suggestionError(fd);
+    if (msg) { err.textContent = msg; err.hidden = false; return; }
+    err.hidden = true;
+    if (fd.get("company_website")) return done("<h3>Thanks!</h3>"); // spam trap
+    fd.delete("company_website");
+    const btn = $("#suggestSubmit");
+    const thanks = `<h3>Thanks, your event has been sent for review</h3><p>We check every submission against the organiser's own pages before listing it. If it's approved it will appear here, usually within a day.</p><button class="btn btn-dark" data-close-suggest>Close</button>`;
+
+    if (C.submitEndpoint) {
+      btn.disabled = true; btn.textContent = "Sending…";
+      try {
+        const r = await fetch(C.submitEndpoint, { method: "POST", body: fd, headers: { Accept: "application/json" } });
+        if (!r.ok) throw new Error(r.status);
+        sForm.reset(); $("#flyerPreview").hidden = true;
+        done(thanks);
+      } catch (_) {
+        err.textContent = "Sorry, that didn't go through. Please try again in a minute.";
+        err.hidden = false;
+      } finally { btn.disabled = false; btn.textContent = "Submit event"; }
+      return;
+    }
+    const title = "New event: " + String(fd.get("name")).trim();
+    if (C.submitEmail) {
+      location.href = `mailto:${C.submitEmail}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(summary(fd, true).replace(/\*\*/g, ""))}`;
+      return done(`<h3>Almost there</h3><p>Your email app has opened with the details filled in. <strong>Attach your flyer to the email</strong>, then send it.</p><button class="btn btn-dark" data-close-suggest>Close</button>`);
+    }
+    const url = C.submitUrl.split("?")[0] + "?title=" + encodeURIComponent(title) + "&labels=event-submission&body=" + encodeURIComponent(summary(fd, false));
+    window.open(url, "_blank", "noopener");
+    done(`<h3>Almost there</h3><p>A GitHub page has opened with your details filled in. Drag your flyer into the box, then press <strong>Create</strong>. You'll need a free GitHub account. The page is public, so your email and phone number were left out.</p><p><a href="${esc(url)}" target="_blank" rel="noopener">Open it again</a></p><button class="btn btn-dark" data-close-suggest>Close</button>`);
+  });
+
   /* ---------- boot ---------- */
   setupChrome();
   renderChips();
   render();
   openFromHash();
-  let rw, lastCols = colCount();
-  window.addEventListener("resize", () => {
-    clearTimeout(rw);
-    rw = setTimeout(() => { const c = colCount(); if (c !== lastCols && state.view === "grid") { lastCols = c; render(); } }, 150);
-  });
 })();

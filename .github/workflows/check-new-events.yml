@@ -1,0 +1,50 @@
+name: Check for new Abuja events
+
+# Runs every 24 hours (06:00 Abuja time) and can also be started by hand from the Actions tab.
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: check-new-events
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Look for new events
+        id: check
+        run: node scripts/check-new-events.mjs --summary "$RUNNER_TEMP/summary.md"
+
+      - name: Open or update the review pull request
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COUNT: ${{ steps.check.outputs.count }}
+        run: |
+          BRANCH=auto/new-events
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add data/auto-events.js
+          git commit -m "Daily check $(date -u +%F): $COUNT new event(s)"
+          git push --force origin "$BRANCH"
+          if [ "$(gh pr view "$BRANCH" --json state --jq .state 2>/dev/null)" = "OPEN" ]; then
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/summary.md"
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title "New Abuja events found by the daily check" \
+              --body-file "$RUNNER_TEMP/summary.md"
+          fi

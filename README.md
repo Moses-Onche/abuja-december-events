@@ -57,10 +57,19 @@ python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-## Publish on GitHub Pages
+## Where it's live
 
-Settings → Pages → *Deploy from a branch* → `main` / root. The site will be at
-`https://moses-onche.github.io/abuja-december-events/`.
+**https://abuja-detty-december.vercel.app/** (Vercel, deploys from `main`).
+
+If you ever move it to a new address, update the `canonical` / `og:url` tags at the top of
+`index.html`.
+
+## Feedback and reports
+
+The **Comment** button, the "report a suspicious listing" link in the disclaimer and the
+**Report this listing** link inside each event all open the feedback form. Messages go to the
+same Formspree inbox as event submissions. The `form_type` field says whether it's
+*Feedback* or a *Report a listing*, and reports include the listing name and reason.
 
 ## Add or edit an event
 

@@ -21,14 +21,11 @@ window.COLLECTION = {
     "Your Detty December 2026 Abuja events calendar: concerts, Christmas Eve parties, Boxing Day raves, New Year's Eve dinners and Christmas villages, with prices and ticket links in one place. " +
     "Events drop off the list once their date has passed, so everything you see is still ahead of you. " +
     "Details change fast in December, so confirm with the organiser and only buy from the official link.",
-  /* Where the "Suggest an event" form sends submissions. Paste the endpoint of a form service that
-     accepts file uploads (multipart POST), e.g. a Formspree, Basin or Getform form. If left empty,
-     the form opens a pre-filled GitHub issue instead and asks the visitor to attach the flyer there. */
+  /* Where the "Suggest an event" and "Feedback / report a listing" forms send submissions (Formspree).
+     Each message arrives in your Formspree inbox with a "form_type" field saying which form it came from. */
   submitEndpoint: "https://formspree.io/f/meakrrek",
-  /* Fallback if there's no endpoint: the form opens the visitor's email app addressed here. */
-  submitEmail: "",
-  issuesUrl: "https://github.com/Moses-Onche/abuja-december-events/issues",
-  submitUrl: "https://github.com/Moses-Onche/abuja-december-events/issues/new?title=New%20event%3A%20&body=Name%3A%0ADate%20and%20time%3A%0AVenue%3A%0APrice%3A%0ATicket%20or%20Instagram%20link%3A"
+  /* Only used if submitEndpoint is empty: the forms open the visitor's email app addressed here. */
+  submitEmail: ""
 };
 
 window.CATEGORIES = [

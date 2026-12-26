@@ -107,8 +107,17 @@
 
   function autoCover(e) {
     let h = 0; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    const big = e.title.replace(/\s*[(:—–-].*$/, "").toUpperCase().slice(0, 28);
-    return { tone: h % 11, kicker: shortDate(e), big, sub: (e.venue || "Abuja").split(",")[0] };
+    /* Keep whole words: cut long titles at the last word that fits, and drop a dangling "at", "the", etc. */
+    const fit = (text, max) => {
+      if (text.length <= max) return text;
+      const out = [];
+      for (const w of text.split(/\s+/)) { if ((out.join(" ") + " " + w).trim().length > max) break; out.push(w); }
+      while (out.length > 1 && /^(AT|THE|OF|AND|IN|ON|FOR|WITH|BY|TO|A|&|at|the|of|and|in|on|for|with|by|to|a)$/.test(out[out.length - 1])) out.pop();
+      return out.join(" ") || text.slice(0, max);
+    };
+    const big = fit(e.title.replace(/\s*[(:—–-].*$/, "").toUpperCase(), 24);
+    const sub = fit((e.venue || "Abuja").split(",")[0].replace(/\s*\([^)]*\)/g, "").trim(), 30);
+    return { tone: h % 11, kicker: shortDate(e), big, sub };
   }
   /* Posters get one of four shapes (picked from the event id) so the grid has varied card heights. */
   function shapeOf(e) { let h = 0; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 4; }

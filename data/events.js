@@ -16,7 +16,7 @@
 
 window.COLLECTION = {
   title: "Detty December 2026 Abuja Events & Tickets",
-  updated: "2026-12-21",
+  updated: "2026-12-26",
   blurb:
     "Your Detty December 2026 Abuja events calendar: concerts, Christmas Eve parties, Boxing Day raves, New Year's Eve dinners and Christmas villages, with prices and ticket links in one place. " +
     "Events drop off the list once their date has passed, so everything you see is still ahead of you. " +
@@ -287,6 +287,103 @@ window.EVENTS = [
     cats: ["party"]
   },
 
+  /* Added 26 Dec: more Boxing Day weekend finds */
+  {
+    id: "burti-wave",
+    section: "dec-26-27",
+    title: "Burti Wave: Abuja Wave by Alienhouse",
+    desc: "Alienhouse's Boxing Day party at The Ivy Lounge, an early-evening session from 6 to 9 PM.",
+    start: "2026-12-26", time: "6:00 PM – 9:00 PM", venue: "The Ivy Lounge, Wuse 2",
+    price: "₦5,000 – ₦200,000",
+    tickets: "https://app.turnup.com.ng/events/burti-wave-abuja-wave-52894040",
+    source: "https://app.turnup.com.ng/events/burti-wave-abuja-wave-52894040",
+    organiser: "Alienhouse",
+    cats: ["party"], cover: { tone: 6, kicker: "Boxing Day", big: "BURTI WAVE", sub: "The Ivy Lounge · 6 PM" }
+  },
+  {
+    id: "house-of-oni-silent-disco",
+    section: "dec-26-27",
+    title: "House of Oni Silent Disco Party",
+    desc: "A headphone party on Boxing Day night: pick a DJ channel and dance. Tickets are listed on Turnup.",
+    start: "2026-12-26", time: "7:00 PM", venue: "Eko in Abuja Restaurant & Lounge",
+    price: "₦4,000 – ₦7,000",
+    tickets: "https://app.turnup.com.ng/events-in/abuja/this-month", cta: "See on Turnup",
+    source: "https://app.turnup.com.ng/events-in/abuja/this-month",
+    organiser: "House of Oni",
+    cats: ["party"], cover: { tone: 3, kicker: "Silent disco", big: "HOUSE OF ONI", sub: "Eko in Abuja · 7 PM" }
+  },
+  {
+    id: "silent-disco-all-white",
+    section: "dec-26-27",
+    title: "Silent Disco Night: All White Party",
+    desc: "An all-white silent disco at Farm City on Boxing Day night. Dress code: all white. Ticket tiers are listed on Turnup.",
+    start: "2026-12-26", time: "8:00 PM", venue: "Farm City Abuja",
+    price: "₦3,000 – ₦150,000",
+    tickets: "https://app.turnup.com.ng/events-in/abuja/this-month", cta: "See on Turnup",
+    source: "https://app.turnup.com.ng/events-in/abuja/this-month",
+    cats: ["party"], cover: { tone: 0, kicker: "Dress code: white", big: "SILENT DISCO", sub: "Farm City · 8 PM" }
+  },
+  {
+    id: "oblee-szn",
+    section: "dec-26-27",
+    title: "Oblee Szn",
+    desc: "A free Boxing Day night party at Central Park. RSVP on Turnup for a QR entry pass.",
+    start: "2026-12-26", time: "8:00 PM", venue: "Central Park, Wuse 2",
+    price: "Free with RSVP",
+    tickets: "https://app.turnup.com.ng/events-in/abuja/this-month", cta: "RSVP free",
+    source: "https://app.turnup.com.ng/events-in/abuja/this-month",
+    cats: ["party"], cover: { tone: 4, kicker: "Boxing Day", big: "OBLEE SZN", sub: "Central Park · 8 PM" }
+  },
+  {
+    id: "unwind-unscrew-game-night",
+    section: "dec-26-27",
+    title: "Unwind & Unscrew: Game Night",
+    desc: "A Sunday-afternoon game night at Mundo Bistro to wind down the holiday weekend. Ticket prices are listed on Turnup.",
+    start: "2026-12-27", time: "4:00 PM", venue: "Mundo Bistro, Abuja",
+    price: "Paid (see Turnup)",
+    tickets: "https://app.turnup.com.ng/events-in/abuja/this-month", cta: "See on Turnup",
+    source: "https://app.turnup.com.ng/events-in/abuja/this-month",
+    cats: ["party"], cover: { tone: 7, kicker: "Sunday 27 Dec", big: "GAME NIGHT", sub: "Mundo Bistro · 4 PM" }
+  },
+  {
+    id: "bwari-street-jamz-8",
+    family: true,
+    section: "dec-26-27",
+    title: "Bwari Street Jamz 8.0: Taking the Gospel to the Streets",
+    desc: "Life Citadel of Praise Assembly's street concert returns for its 8th edition, with gospel music, dance, spoken word and comedy, and a talent-hunt final where eight acts compete for a ₦100,000 first prize. Free; register on Tix Africa.",
+    start: "2026-12-27", time: "4:00 PM – 11:00 PM", venue: "First Class Kings & Queens, Bwari",
+    price: "Free",
+    tickets: "https://tix.africa/discover/bwaristreetjamz8", cta: "Register free",
+    source: "https://tix.africa/discover/bwaristreetjamz8",
+    organiser: "Life Citadel of Praise Assembly", ig: "lcopites",
+    contact: "0703 604 5465",
+    cats: ["concert", "family"], cover: { tone: 1, kicker: "8th edition", big: "BWARI STREET JAMZ", sub: "Bwari · Dec 27 · 4 PM" }
+  },
+  {
+    id: "abuja-glow-rave",
+    section: "dec-26-27",
+    title: "Ignite the Night: Abuja Glow Rave",
+    desc: "A free glow-in-the-dark rave at The Junkyard on Sunday night. RSVP on Turnup for a QR entry pass.",
+    start: "2026-12-27", time: "7:00 PM", venue: "The Junkyard, Abuja",
+    price: "Free with RSVP",
+    tickets: "https://app.turnup.com.ng/events-in/abuja/this-month", cta: "RSVP free",
+    source: "https://app.turnup.com.ng/events-in/abuja/this-month",
+    cats: ["party"], cover: { tone: 10, kicker: "Glow rave", big: "IGNITE THE NIGHT", sub: "The Junkyard · 7 PM" }
+  },
+  {
+    id: "christmas-in-abuja-rooftop",
+    family: true,
+    section: "dec-26-27",
+    title: "Christmas in Abuja: The Rooftop Experience",
+    desc: "A free Christian Christmas hangout concert on the TK Mall rooftop in Kubwa, with Sammy Sas and DJ Penny. Get a free ticket on Tix Africa.",
+    start: "2026-12-28", time: "4:00 PM – 8:00 PM", venue: "Rooftop, TK Mall Kubwa, Plot 233 Gado Nasko Way (NNPC junction entrance)",
+    price: "Free",
+    tickets: "https://tix.africa/discover/christmasinabuja", cta: "Get a free ticket",
+    source: "https://tix.africa/discover/christmasinabuja",
+    organiser: "DJ Penny x Sammy Sas", ig: "therealdjpenny",
+    cats: ["concert", "family"], cover: { tone: 2, kicker: "Free entry", big: "ROOFTOP CHRISTMAS", sub: "TK Mall Kubwa · Dec 28" }
+  },
+
   /* ---------------- December 29-31 ---------------- */
   {
     id: "llona-on-the-road",
@@ -389,12 +486,13 @@ window.EVENTS = [
     id: "continental-nye",
     section: "dec-29-31",
     title: "New Year's Eve Crossover Party at Abuja Continental",
-    desc: "The hotel's crossover party with a fireworks display at midnight. Prices are by enquiry.",
+    desc: "The hotel's crossover party with a fireworks display at midnight. Owambe tickets cost ₦25,000 and Top Floor ₦250,000, with table packages too. Call the hotel to book.",
     start: "2026-12-31", venue: "Abuja Continental, 1 Ladi Kwali Street, Wuse Zone 4",
-    price: "Call the hotel",
+    price: "From ₦25,000",
+    priceDetail: "Owambe ₦25,000 · Top Floor ₦250,000 · Table packages available",
     tickets: "tel:+2348070602727", cta: "Call to book",
     contact: "0807 060 2727 · +234 209 461 2000",
-    source: "https://www.thisdaylive.com/2026/11/28/continental-hotels-unveils-detty-december/",
+    source: "https://www.abujacity.com/post/detty-december-abuja-2026",
     organiser: "Abuja Continental", ig: "theabujacontinental",
     cats: ["party"], cover: { tone: 10, kicker: "Fireworks at midnight", big: "CROSSOVER PARTY", sub: "Abuja Continental" }
   },
@@ -403,11 +501,49 @@ window.EVENTS = [
     family: true,
     section: "dec-29-31",
     title: "Crossover services (New Year's Eve)",
-    desc: "Most churches run watch-night services from about 9–10 PM until after midnight. Dunamis usually crosses over at the Glory Dome on Airport Road. Each church announces its own 2026 plans. The FCT Minister also announced a first New Year fireworks display at City Gate, but no time or viewing details had been published when we last checked.",
+    desc: "Most churches run watch-night services from about 9–10 PM until after midnight. Dunamis usually crosses over at the Glory Dome on Airport Road. Dunamis services usually start around 8–9 PM. Each church announces its own 2026 plans. For something outside church, see the free City Gate fireworks at midnight.",
     start: "2026-12-31", time: "From about 9:00 PM", venue: "Churches across Abuja",
     price: "Free",
     source: "https://www.visitabuja.org/new-years-eve-abuja/",
     cats: ["family"], cover: { tone: 5, kicker: "Dec 31", big: "CROSSOVER NIGHT", sub: "Churches across Abuja" }
+  },
+
+  {
+    id: "mask-party-abuja",
+    section: "dec-29-31",
+    title: "Mask Party 1.0",
+    desc: "An afternoon-into-night masked party with DJs at De Richess Resort in Idu. Every ticket comes with a free mask.",
+    start: "2026-12-30", time: "From 3:00 PM", venue: "De Richess Resort, along Nile University, Idu",
+    price: "From ₦3,000",
+    priceDetail: "Regular ₦3,000 · VIP ₦7,000",
+    tickets: "https://trendmyevent.com/blog/lagos-events-december-2026-concerts-parties-tickets", cta: "Event details",
+    source: "https://trendmyevent.com/blog/lagos-events-december-2026-concerts-parties-tickets",
+    cats: ["party"], cover: { tone: 8, kicker: "Free mask with ticket", big: "MASK PARTY 1.0", sub: "De Richess · Dec 30" }
+  },
+  {
+    id: "city-gate-fireworks",
+    family: true,
+    section: "dec-29-31",
+    title: "City Gate New Year Fireworks (Abuja's first)",
+    desc: "The FCT Administration is putting on Abuja's first public New Year fireworks show at the remodelled City Gate, going off at midnight. It's free. Get there from about 11 PM for a spot near the arches and fountain. Parking is very limited, so use ride-hailing and agree a pickup point, and don't stand on the expressway or median. The City Gate's free Christmas lights and coloured fountains are already up if you want to go earlier.",
+    start: "2026-12-31", time: "Midnight (arrive from 11:00 PM)", venue: "Abuja City Gate, Umaru Musa Yar'Adua Expressway (Airport Road), Kukwaba",
+    price: "Free",
+    source: "https://www.visitabuja.org/city-gate-fireworks-abuja-new-years-eve/",
+    organiser: "FCT Administration",
+    cats: ["family"], cover: { tone: 9, kicker: "Free · Midnight", big: "CITY GATE FIREWORKS", sub: "Airport Road · Dec 31" }
+  },
+  {
+    id: "transcorp-nye-countdown",
+    section: "dec-29-31",
+    title: "New Year Countdown at Transcorp Hilton's Fulani Pool Bar",
+    desc: "Music, dance and entertainment by the pool as the hotel counts down to 2027. Call the hotel for entry prices and to book.",
+    start: "2026-12-31", time: "11:30 PM", venue: "Fulani Pool Bar & Restaurant, Transcorp Hilton, Maitama",
+    price: "Call the hotel",
+    tickets: "tel:+2348039013333", cta: "Call to book",
+    contact: "0803 901 3333 · reservations.abuja@hilton.com",
+    source: "https://www.heirsinsurancegroup.com/smes-corporates/",
+    organiser: "Transcorp Hilton Abuja", ig: "transcorphiltonabuja",
+    cats: ["party"], cover: { tone: 5, kicker: "Poolside countdown", big: "COUNTDOWN TO 2027", sub: "Transcorp Hilton · 11:30 PM" }
   },
 
   /* ---------------- New Year's Day ---------------- */

@@ -185,6 +185,7 @@
           <button class="btn btn-line" data-save="${e.id}" aria-pressed="${isSaved}">${isSaved ? "Saved" : "Save"}</button>
           <button class="btn btn-line" data-share="${e.id}">Share</button>
         </div>
+        <p class="report-line"><a href="#feedback" data-feedback="report" data-listing="${e.id}">Report this listing</a></p>
       </div>`;
   }
 
@@ -501,7 +502,6 @@
     $("#blurbMore").addEventListener("click", () => { open = !open; paint(); });
     paint();
 
-    $("#commentBtn").href = C.issuesUrl || C.submitUrl;
     $$(".disclaimer-text").forEach((el) => { el.innerHTML = disclaimerHtml(); });
 
     /* The three soonest upcoming finds that have a flyer (posters as a fallback). */
@@ -548,7 +548,7 @@
   function disclaimerHtml() {
     return `<p>This site is an independent events listing. Its owner is not the organiser of any event listed here and has no affiliation with any event organiser, promoter, venue or ticket seller.</p>
       <p>The site and its owner accept no legal liability for fraudulent, cancelled or misrepresented events, for criminal activity connected to any event, or for any loss, injury or damage arising from attending an event or buying a ticket. Listings are for information only and can change without notice.</p>
-      <p>Check details with the organiser, buy only from official channels, and report a suspicious listing <a href="${esc(C.issuesUrl || C.submitUrl)}" target="_blank" rel="noopener">here</a>.</p>`;
+      <p>Check details with the organiser, buy only from official channels, and report a suspicious listing <a href="#feedback" data-feedback="report">here</a>.</p>`;
   }
 
   /* ---------- suggest an event ---------- */
@@ -582,7 +582,7 @@
     if (!f) { img.hidden = true; $("#uploadZone").classList.remove("has-file"); return; }
     img.src = URL.createObjectURL(f); img.hidden = false; $("#uploadZone").classList.add("has-file");
   });
-  $$("[data-count-for]").forEach((c) => {
+  $$("[data-count-for]", sForm).forEach((c) => {
     const input = sForm.querySelector(`[name="${c.dataset.countFor}"]`);
     const upd = () => (c.textContent = `${input.value.length} / ${input.maxLength}`);
     input.addEventListener("input", upd);
@@ -665,9 +665,99 @@
       location.href = `mailto:${C.submitEmail}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(summary(fd, true).replace(/\*\*/g, ""))}`;
       return done(`<h3>Almost there</h3><p>Your email app has opened with the details filled in. <strong>Attach your flyer to the email</strong>, then send it.</p><button class="btn btn-dark" data-close-suggest>Close</button>`);
     }
-    const url = C.submitUrl.split("?")[0] + "?title=" + encodeURIComponent(title) + "&labels=event-submission&body=" + encodeURIComponent(summary(fd, false));
-    window.open(url, "_blank", "noopener");
-    done(`<h3>Almost there</h3><p>A GitHub page has opened with your details filled in. Drag your flyer into the box, then press <strong>Create</strong>. You'll need a free GitHub account. The page is public, so your email and phone number were left out.</p><p><a href="${esc(url)}" target="_blank" rel="noopener">Open it again</a></p><button class="btn btn-dark" data-close-suggest>Close</button>`);
+    err.textContent = "Submissions aren't open right now. Please try again later.";
+    err.hidden = false;
+  });
+
+  /* ---------- feedback / report a listing ---------- */
+  const fModal = $("#feedbackModal");
+  const fForm = $("#feedbackForm");
+  let fLastFocus = null;
+  function setFeedbackType(type) {
+    const isReport = type === "Report a listing";
+    fForm.querySelectorAll('input[name="type"]').forEach((r) => { r.checked = r.value === type; });
+    $$(".fb-report-only", fForm).forEach((el) => { el.hidden = !isReport; });
+    $("#fbListing").required = $("#fbReason").required = isReport;
+    $("#fbTitle").textContent = isReport ? "Report a listing" : "Feedback";
+    $("#fbMessageLabel").textContent = isReport ? "Details *" : "Your message *";
+  }
+  function openFeedback(kind, listingId) {
+    closePops();
+    if (!modal.hidden) closeModal();
+    fLastFocus = document.activeElement;
+    $("#fbListing").innerHTML = '<option value="">Choose an event</option>' +
+      EVENTS.map((e) => `<option value="${esc(e.title)}"${e.id === listingId ? " selected" : ""}>${esc(e.title)}</option>`).join("") +
+      '<option value="Not listed / general">Not listed / general</option>';
+    fForm.reset();
+    $$("[data-count-for]", fForm).forEach((c) => { c.textContent = "0 / 1500"; });
+    if (listingId && byId[listingId]) $("#fbListing").value = byId[listingId].title;
+    setFeedbackType(kind === "report" ? "Report a listing" : "Comment or feedback");
+    fForm.hidden = false; $("#feedbackDone").hidden = true; $("#feedbackError").hidden = true;
+    fModal.hidden = false; document.body.style.overflow = "hidden";
+    setTimeout(() => (kind === "report" && !listingId ? $("#fbListing") : fForm.querySelector("textarea")).focus(), 30);
+  }
+  function closeFeedback() {
+    fModal.hidden = true; document.body.style.overflow = "";
+    if (location.hash === "#feedback") history.replaceState(null, "", location.pathname + location.search);
+    if (fLastFocus && fLastFocus.focus) fLastFocus.focus();
+  }
+  document.addEventListener("click", (ev) => {
+    const o = ev.target.closest("[data-feedback]");
+    if (o) { ev.preventDefault(); ev.stopPropagation(); openFeedback(o.dataset.feedback, o.dataset.listing); return; }
+    const c = ev.target.closest("[data-close-feedback]");
+    if (c) {
+      if (c.getAttribute("href") === "#disclaimer") { closeFeedback(); const d = $("#disclaimer"); if (d) { d.scrollIntoView(); if (d.tagName === "DETAILS") d.open = true; } ev.preventDefault(); return; }
+      ev.preventDefault(); closeFeedback();
+    }
+  }, true);
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !fModal.hidden) closeFeedback(); });
+  fForm.addEventListener("change", (ev) => { if (ev.target.name === "type") setFeedbackType(ev.target.value); });
+  fForm.addEventListener("input", (ev) => {
+    const c = fForm.querySelector(`[data-count-for="${ev.target.name}"]`);
+    if (c) c.textContent = `${ev.target.value.length} / ${ev.target.maxLength}`;
+  });
+  if (location.hash === "#feedback") openFeedback("comment");
+
+  fForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const fd = new FormData(fForm);
+    const err = $("#feedbackError");
+    const isReport = fd.get("type") === "Report a listing";
+    const v = (k) => String(fd.get(k) || "").trim();
+    let msg = "";
+    if (isReport && !v("listing")) msg = "Choose the listing you're reporting.";
+    else if (isReport && !v("reason")) msg = "Choose what's wrong with the listing.";
+    else if (v("message").length < 5) msg = "Add a few words so we know what to look at.";
+    else if (v("email") && !fForm.querySelector('[name="email"]').checkValidity()) msg = "That email address doesn't look right.";
+    if (msg) { err.textContent = msg; err.hidden = false; return; }
+    err.hidden = true;
+    const closeBtn = `<button class="btn btn-dark" data-close-feedback>Close</button>`;
+    const thanks = isReport
+      ? `<h3>Thanks for the report</h3><p>We'll check it against the organiser's own pages and fix or remove the listing if needed.</p>${closeBtn}`
+      : `<h3>Thanks for your message</h3><p>It's been sent to the site owner.</p>${closeBtn}`;
+    if (v("company_website")) { fForm.hidden = true; $("#feedbackDone").innerHTML = thanks; $("#feedbackDone").hidden = false; return; }
+    fd.delete("company_website");
+    if (!isReport) { fd.delete("listing"); fd.delete("reason"); }
+    fd.append("form_type", isReport ? "Report a listing" : "Feedback");
+    fd.append("_subject", isReport ? "Listing report: " + v("listing") : "Site feedback");
+    fd.append("page", location.href.split("#")[0]);
+    const btn = $("#feedbackSubmit");
+    if (!C.submitEndpoint) {
+      if (C.submitEmail) {
+        const body = [...fd.entries()].filter(([k]) => !k.startsWith("_")).map(([k, x]) => `${k}: ${x}`).join("\n");
+        location.href = `mailto:${C.submitEmail}?subject=${encodeURIComponent(fd.get("_subject"))}&body=${encodeURIComponent(body)}`;
+        fForm.hidden = true; $("#feedbackDone").innerHTML = thanks; $("#feedbackDone").hidden = false;
+      } else { err.textContent = "Messages can't be sent right now. Please try again later."; err.hidden = false; }
+      return;
+    }
+    btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      const r = await fetch(C.submitEndpoint, { method: "POST", body: fd, headers: { Accept: "application/json" } });
+      if (!r.ok) throw new Error(r.status);
+      fForm.hidden = true; $("#feedbackDone").innerHTML = thanks; $("#feedbackDone").hidden = false;
+    } catch (_) {
+      err.textContent = "Sorry, that didn't go through. Please try again in a minute."; err.hidden = false;
+    } finally { btn.disabled = false; btn.textContent = "Send"; }
   });
 
   let rw, lastCols = colCount();

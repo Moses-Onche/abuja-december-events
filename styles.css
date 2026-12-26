@@ -446,3 +446,14 @@ a { color: inherit; }
 .suggest-done h3 { margin: 0 0 8px; font-size: 18px; }
 .suggest-done p { color: var(--ink-2); line-height: 1.6; }
 @media (max-width: 640px) { .suggest-form fieldset { grid-template-columns: 1fr; } }
+
+/* feedback / report form */
+.fb-type { margin-bottom: 4px; grid-column: 1 / -1; justify-self: start; position: relative; }
+.fb-type label { position: relative; }
+.fb-note { font-size: 13px; color: var(--ink-2); margin: 4px 0 12px; }
+.fb-note a { color: inherit; }
+.report-line { margin: 14px 0 0; font-size: 13px; }
+.report-line a { color: var(--ink-2); text-decoration: underline; }
+.report-line a:hover { color: var(--ink); }
+.fb-type span { white-space: nowrap; }
+@media (max-width: 420px) { .fb-type span { padding: 6px 11px; font-size: 12.5px; } }

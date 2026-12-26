@@ -36,6 +36,8 @@ Nothing goes live until you merge that pull request, so check each event against
 
 One-time setup on GitHub: **Settings → Actions → General → Workflow permissions**. Choose "Read and write permissions" and tick **"Allow GitHub Actions to create and approve pull requests"**. To run the check straight away, use **Actions → Check for new Abuja events → Run workflow**. GitHub pauses scheduled workflows in public repos after 60 days without repository activity; re-enable it from the Actions tab if that happens.
 
+If Visit Abuja is busy and answers "429 Too Many Requests" (it sometimes limits GitHub's shared servers), the script waits and retries up to four times. If it still can't get through, the run finishes with a yellow warning, changes nothing and tries again the next day. A run only fails (red) if something is really wrong, such as the feed moving or disappearing.
+
 Run it locally with `node scripts/check-new-events.mjs --dry-run` (Node 18+).
 
 ## Receiving event submissions

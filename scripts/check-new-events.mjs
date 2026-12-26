@@ -26,7 +26,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const EVENTS_FILE = path.join(ROOT, "data/events.js");
 const AUTO_FILE = path.join(ROOT, "data/auto-events.js");
-const API = "https://www.visitabuja.org/wp-json/tribe/events/v1/events";
+const API = process.env.VISIT_ABUJA_API || "https://www.visitabuja.org/wp-json/tribe/events/v1/events";
+const SITE = "https://abuja-detty-december.vercel.app/";
 
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : dflt; };
@@ -82,14 +83,47 @@ const naira = (n) => "₦" + Number(n).toLocaleString("en-NG");
 const CATS = { "music-and-concerts": "concert", nightlife: "party", family: "family", "food-and-drink": "food", food: "food", "arts-and-culture": "culture", arts: "culture", comedy: "comedy", theatre: "comedy" };
 
 /* ---------- fetch ---------- */
+/* Visit Abuja sometimes answers "429 Too Many Requests" (or a 5xx) to GitHub's shared runners.
+   Each page is retried a few times with growing pauses, honouring the site's Retry-After header,
+   and pages are fetched slowly. If the site still won't answer, the run ends with a warning and
+   changes nothing, so one busy moment doesn't mark the daily check as failed. */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const BASE_WAIT = Number(process.env.CHECK_RETRY_BASE_MS || 30000); // 30 s, then 60 s, then 120 s
+const PAGE_GAP = Number(process.env.CHECK_PAGE_GAP_MS || 2000);
+const TRIES = 4;
+class FeedUnavailable extends Error {}
+
+async function getPage(url, page) {
+  let last = "";
+  for (let attempt = 1; attempt <= TRIES; attempt++) {
+    let res;
+    try {
+      res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": `Abuja Detty December daily event check (+${SITE})` } });
+    } catch (err) {
+      last = `network error (${err.cause?.code || err.message})`;
+    }
+    if (res) {
+      if (res.ok || res.status === 400) return res;
+      last = `HTTP ${res.status}`;
+      if (res.status !== 429 && res.status < 500) throw new Error(`Visit Abuja feed returned ${last} for page ${page}`);
+    }
+    if (attempt === TRIES) break;
+    const retryAfter = Number(res?.headers.get("retry-after"));
+    const wait = Math.min(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : BASE_WAIT * 2 ** (attempt - 1), 5 * 60 * 1000);
+    console.log(`Page ${page}: ${last}. Trying again in ${Math.round(wait / 1000)} s (attempt ${attempt + 1} of ${TRIES}).`);
+    await sleep(wait);
+  }
+  throw new FeedUnavailable(`Visit Abuja feed still returned ${last} for page ${page} after ${TRIES} tries`);
+}
+
 async function fetchAll() {
   if (FIXTURE) return JSON.parse(fs.readFileSync(FIXTURE, "utf8")).events || [];
   const out = [];
   for (let page = 1; page <= 20; page++) {
+    if (page > 1) await sleep(PAGE_GAP);
     const url = `${API}?per_page=50&page=${page}&start_date=${TODAY}%2000:00:00&end_date=${UNTIL}%2023:59:59&status=publish`;
-    const res = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "abuja-december-events daily check (+https://github.com/Moses-Onche/abuja-december-events)" } });
-    if (res.status === 400 && page > 1) break; // past the last page
-    if (!res.ok) throw new Error(`Visit Abuja feed returned HTTP ${res.status} for page ${page}`);
+    const res = await getPage(url, page);
+    if (res.status === 400) { if (page > 1) break; throw new Error("Visit Abuja feed returned HTTP 400 for page 1"); }
     const data = await res.json();
     out.push(...(data.events || []));
     if (!data.total_pages || page >= data.total_pages) break;
@@ -140,7 +174,18 @@ function isKnown(e) {
   return known.some((k) => similar(k.title, e.title) && (k.start === e.start || (k.start <= e.start && (k.end || k.start) >= e.start)));
 }
 
-const feed = await fetchAll();
+let feed;
+try {
+  feed = await fetchAll();
+} catch (err) {
+  if (!(err instanceof FeedUnavailable)) throw err;
+  const note = `${err.message}. The site is probably limiting requests from GitHub's servers; nothing was changed, and tomorrow's run will try again.`;
+  console.log(`::warning title=Visit Abuja feed unavailable::${note}`);
+  if (SUMMARY) fs.writeFileSync(SUMMARY, `Skipped today: ${note}\n`);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Daily check skipped\n\n${note}\n`);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "changed=false\ncount=0\n");
+  process.exit(0);
+}
 const found = [];
 for (const x of feed) {
   if (!x.start_date || x.hide_from_listings || x.status !== "publish") continue;

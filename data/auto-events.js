@@ -49,7 +49,8 @@ window.AUTO_EVENTS = [
     "start": "2027-01-30",
     "time": "9:00 AM – 5:00 PM",
     "venue": "Abuja Continental Hotel, Grand Ballroom, 1 Ladi Kwali Street, Zone 4, Wuse",
-    "price": "₦NaN",
+    "price": "Free",
+    "cta": "Register free",
     "tickets": "https://shows.ng/event/healthy-food-summit-chefs-nutritionists-dietitians-food-entrepreneurs",
     "source": "https://www.visitabuja.org/event/healthy-food-summit-abuja-2027/",
     "cats": [
@@ -65,7 +66,8 @@ window.AUTO_EVENTS = [
     "start": "2027-02-04",
     "time": "7:00 AM – 12:00 PM",
     "venue": "Federal Ministry of Women Affairs (start point), Shehu Shagari Way, Central Area, Abuja, FCT 900103",
-    "price": "₦NaN",
+    "price": "Free",
+    "cta": "Register free",
     "tickets": "https://www.eventbrite.com/e/the-big-walk-world-cancer-day-awareness-tickets-1982684318168",
     "source": "https://www.visitabuja.org/event/the-big-walk-world-cancer-day-awareness/",
     "cats": [

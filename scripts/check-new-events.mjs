@@ -136,10 +136,16 @@ function toEvent(x) {
   const start = x.start_date.slice(0, 10);
   const end = x.end_date ? x.end_date.slice(0, 10) : start;
   const cats = [...new Set((x.categories || []).map((c) => CATS[c.slug]).filter(Boolean))];
+  /* The feed lists costs as numbers ("5000") or words ("free"), so only real amounts are shown as naira. */
   const values = (x.cost_details && x.cost_details.values) || [];
+  const amounts = values.map(Number).filter((n) => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
+  const hasFree = values.some((v) => String(v).trim() === "0" || /free/i.test(v)) || /^\s*free\b/i.test(decode(x.cost || ""));
   let price = decode(x.cost || "").trim();
-  if (values.length === 1) price = values[0] === "0" ? "Free" : naira(values[0]);
-  else if (values.length > 1) price = `${naira(values[0])} – ${naira(values[values.length - 1])}`;
+  if (amounts.length && hasFree) price = `Free – ${naira(amounts[amounts.length - 1])}`;
+  else if (amounts.length === 1) price = naira(amounts[0]);
+  else if (amounts.length > 1) price = `${naira(amounts[0])} – ${naira(amounts[amounts.length - 1])}`;
+  else if (hasFree) price = "Free";
+  if (/NaN/.test(price)) price = "";
   const venue = x.venue && x.venue.venue ? [decode(x.venue.venue), decode(x.venue.address || "")].filter(Boolean).join(", ") : "";
   const website = x.website && !normUrl(x.website).startsWith("visitabuja.org") ? x.website : "";
   const org = (x.organizer || [])[0];
@@ -154,7 +160,7 @@ function toEvent(x) {
     venue,
     price: price || "See event page",
     tickets: website || x.url,
-    ...(website ? {} : { cta: "Event details" }),
+    ...(website ? (price === "Free" ? { cta: "Register free" } : {}) : { cta: "Event details" }),
     source: x.url,
     ...(org ? { organiser: decode(org.organizer) } : {}),
     ...(ig ? { ig: ig[1] } : {}),

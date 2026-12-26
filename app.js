@@ -237,6 +237,27 @@
         </div>${body}</section>`;
     }).join("");
     observeSections();
+    fitPosterTags();
+  }
+
+  /* Tags sit on top of generated posters. When they'd cover the poster's text (narrow cards, or
+     several tags wrapping onto two rows), push the text down just below them. */
+  function fitPosterTags() {
+    $$(".card-media").forEach((m) => {
+      const p = m.querySelector(".poster"), t = m.querySelector(".tags");
+      if (!p || !t) return;
+      p.style.paddingTop = p.style.aspectRatio = p.style.minHeight = "";
+      const k = [...p.children].find((c) => c.offsetHeight); /* first visible line (phones hide the kicker) */
+      if (!k) return;
+      const tagsBottom = t.getBoundingClientRect().bottom;
+      if (tagsBottom - k.getBoundingClientRect().top > -4) {
+        /* Start the poster's content below the tags, keeping at least its usual height; it grows if the text no longer fits. */
+        const box = p.getBoundingClientRect();
+        p.style.minHeight = box.height + "px";
+        p.style.aspectRatio = "auto";
+        p.style.paddingTop = (tagsBottom - box.top + 8) + "px";
+      }
+    });
   }
 
   function renderGallery(groups) {
@@ -772,7 +793,7 @@
   let rw, lastCols = colCount();
   window.addEventListener("resize", () => {
     clearTimeout(rw);
-    rw = setTimeout(() => { const c = colCount(); if (c !== lastCols && state.view === "grid") { lastCols = c; render(); } }, 150);
+    rw = setTimeout(() => { const c = colCount(); if (c !== lastCols && state.view === "grid") { lastCols = c; render(); } else fitPosterTags(); }, 150);
   });
 
   /* ---------- boot ---------- */
